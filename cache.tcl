@@ -7,6 +7,8 @@
 
 namespace eval ::RulesCache {
     variable ready 0
+    variable preload_maperr {}
+    variable preload_suppressed 0
 
     # Single source of truth for cached array names.
     # Everything ::Rules::load_all / ::Orchestrator::_load_audio put into ::Data

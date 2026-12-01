@@ -234,6 +234,10 @@ if {$::CLI::batch_mode} {
             ::Orchestrator::_load_audio
         }
         ::RulesCache::save
+        # Capture rules-loading findings generated during pre-load so they can be
+        # replayed for every map (otherwise batch reports miss them).
+        set ::RulesCache::preload_maperr $::Data::maperr
+        set ::RulesCache::preload_suppressed $::Logging::suppressed_count
         set pre_elapsed [expr {[clock milliseconds] - $pre_start}]
         if {!$::CLI::cmd_quiet} {
             puts "Rules cached in ${pre_elapsed}ms"
@@ -273,6 +277,24 @@ if {$::CLI::batch_mode} {
         }
 
         ::Logging::reset_counts
+
+        # Replay rules-loading findings captured during batch pre-load so batch
+        # reports match normal (per-map) validation.
+        if {$::RulesCache::ready} {
+            foreach msg $::RulesCache::preload_maperr {
+                lappend ::Data::maperr $msg
+            }
+            set _e 0; set _w 0; set _n 0
+            foreach msg $::RulesCache::preload_maperr {
+                if {[string match "ERROR ->*" $msg]} { incr _e }
+                if {[string match "WARNING ->*" $msg]} { incr _w }
+                if {[string match "NOTICE ->*" $msg]} { incr _n }
+            }
+            incr ::Logging::error_count $_e
+            incr ::Logging::warning_count $_w
+            incr ::Logging::notice_count $_n
+            incr ::Logging::suppressed_count $::RulesCache::preload_suppressed
+        }
 
         set ::Data::path "[file normalize [file dirname $map_path]]/"
         set ::Data::argv $map_name

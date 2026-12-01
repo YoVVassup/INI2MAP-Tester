@@ -20,9 +20,9 @@ set script_dir [file dirname [file normalize [info script]]]
 source [file join $script_dir "runlib.tcl"]
 
 set baselines {
-    {sov01.map 305 420 709 2}
+    {sov01.map 305 420 715 2}
     {TEST.map  333 513 797 2}
-    {all01.map 308 434 701 2}
+    {all01.map 308 434 705 2}
 }
 
 set exe_mode 0
