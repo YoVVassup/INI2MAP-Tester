@@ -88,9 +88,16 @@ if errorlevel 1 goto :done
 echo INI2MAP-Tester.vfs synced.
 
 rem Maintainer build only: the marker unlocks --salt / --show-salt inside the
-rem payload. It is written into the vfs, so a recipient cannot add it later.
+rem payload. It is copied from the gitignored marker in the source root and the
+rem content matters: cli.tcl accepts it only when its SHA-256 matches the token
+rem hash compiled there, so an empty marker added to an unpacked payload fails.
 if defined INI2MAP_MAINTAINER (
-    echo Maintainer build - ^--salt and ^--show-salt are enabled > "%VFS_APP%\maintainer.enabled"
+    if not exist "maintainer.enabled" (
+        echo ERROR: maintainer build needs maintainer.enabled in the source root
+        goto :done
+    )
+    copy /Y "maintainer.enabled" "%VFS_APP%\maintainer.enabled" >nul
+    if errorlevel 1 (echo ERROR: cannot copy maintainer.enabled into the payload & goto :done)
     echo MAINTAINER BUILD: --salt and --show-salt are enabled in this payload.
 )
 

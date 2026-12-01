@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Tcl-8.6-blue?logo=tcl&logoColor=white" alt="Tcl">
   <img src="https://img.shields.io/badge/Platform-Windows-0078d4?logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/Checks-124%20modules-brightgreen" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-1153%20tests-blue" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1158%20tests-blue" alt="Tests">
   <img src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-blue" alt="License">
 </p>
 
@@ -126,7 +126,7 @@
 │   ├── patch_key/               Maintainer tooling source + build_xp.bat
 │   └── tag_reference/           Tag Reference workbook + generate_tags.ps1
 ├── 📁 tools/                    Build binaries + verification scripts (sync/verify/check/run_one)
-├── 📁 tests/                    Test files (132 files, 1153 tests)
+├── 📁 tests/                    Test files (132 files, 1158 tests)
 └── 📁 Build/                    Built self-contained executables (build.bat)
     ├── RA2MT/                   RA2MT.exe + settings.cfg + its .enc set + DLL + helpers
     ├── RA2YRMT/                 RA2YRMT.exe + settings.cfg + its .enc set + DLL + helpers
@@ -600,11 +600,11 @@ animations; `prereq_check` (W) validates building prerequisites and TechLevels;
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  TEST SUITE: 1153 tests across 132 test files                   │
+│  TEST SUITE: 1158 tests across 132 test files                   │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │  ████████████████████████████████████████████████████ 99.9%     │
-│  1152 of 1153 pass; one test needs the build's key material     │
+│  1157 of 1158 pass; one test needs the build's key material     │
 │                                                                 │
 │  Core modules:                                                  │
 │  test_constants.tcl .............. 25/25  ✅                    │
@@ -626,7 +626,7 @@ animations; `prereq_check` (W) validates building prerequisites and TechLevels;
 │  test_report_unused.tcl ........... 14/14  ✅                   │
 │  test_report_unused_extended.tcl ... 9/9   ✅                   │
 │  test_logging.tcl ................. 15/15  ✅                   │
-│  test_cli.tcl ..................... 25/25  ✅                   │
+│  test_cli.tcl ..................... 30/30  ✅                   │
 │  test_config.tcl .................. 10/10  ✅                   │
 │  test_orchestrator.tcl ............ 10/10  ✅                   │
 │  test_crypto_utils_cli.tcl .........  6/7   ❌                  │

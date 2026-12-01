@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Tcl-8.6-blue?logo=tcl&logoColor=white" alt="Tcl">
   <img src="https://img.shields.io/badge/Platform-Windows-0078d4?logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/Checks-124%20modules-brightgreen" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-1153%20tests-blue" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1158%20tests-blue" alt="Tests">
   <img src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-blue" alt="License">
 </p>
 
@@ -126,7 +126,7 @@
 │   ├── patch_key/               Исходник инструмента сопровождающего + build_xp.bat
 │   └── tag_reference/           Tag Reference + генератор tags-*.cfg
 ├── 📁 tools/                    Бинарии сборки + скрипты проверок (sync/verify/check/run_one)
-├── 📁 tests/                    Тестовые файлы (132 файлов, 1153 тестов)
+├── 📁 tests/                    Тестовые файлы (132 файлов, 1158 тестов)
 └── 📁 Build/                    Собранные самодостаточные исполняемые файлы (build.bat)
     ├── RA2MT/                   RA2MT.exe + settings.cfg + свой набор .enc + DLL и помощники
     ├── RA2YRMT/                 RA2YRMT.exe + settings.cfg + свой набор .enc + DLL и помощники
@@ -607,11 +607,11 @@ json_report.exe all01.map.log    # -> all01.map.html
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  ТЕСТОВЫЙ НАБОР: 1153 тестов в 132 тестовых файлах              │
+│  ТЕСТОВЫЙ НАБОР: 1158 тестов в 132 тестовых файлах              │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │  ████████████████████████████████████████████████████ 99.9%     │
-│  Проходят 1152 из 1153; одному не хватает ключевого материала   │
+│  Проходят 1157 из 1158; одному не хватает ключевого материала   │
 │                                                                 │
 │  Основные модули:                                               │
 │  test_constants.tcl .............. 25/25  ✅                    │
@@ -633,7 +633,7 @@ json_report.exe all01.map.log    # -> all01.map.html
 │  test_report_unused.tcl ........... 14/14  ✅                   │
 │  test_report_unused_extended.tcl ... 9/9   ✅                   │
 │  test_logging.tcl ................. 15/15  ✅                   │
-│  test_cli.tcl ..................... 25/25  ✅                   │
+│  test_cli.tcl ..................... 30/30  ✅                   │
 │  test_config.tcl .................. 10/10  ✅                   │
 │  test_orchestrator.tcl ............ 10/10  ✅                   │
 │  test_crypto_utils_cli.tcl .........  6/7   ❌                  │

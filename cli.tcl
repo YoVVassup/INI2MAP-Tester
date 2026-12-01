@@ -19,16 +19,40 @@ namespace eval ::CLI { variable loaded 1 }
 # --- Maintainer gate -------------------------------------------------------
 # --salt and --show-salt exist for maintainers only. The gate is a marker file
 # next to this script, i.e. inside the payload of a starpack - never next to the
-# exe, so a recipient cannot add it after the fact. build.bat writes it only
-# for a maintainer build (INI2MAP_MAINTAINER); a source checkout needs a local,
-# gitignored copy in the project root.
+# exe, so a recipient cannot add it after the fact. The marker has to carry the
+# maintainer token, and only its SHA-256 is compiled in below, so unpacking the
+# payload and dropping a marker into it opens nothing. build.bat copies the
+# gitignored marker into a maintainer build only; a source checkout keeps the
+# same file in the project root.
 namespace eval ::CLI {
     variable maintainer_mode 0
-    set _cli_dir [file dirname [info script]]
-    if {[file exists [file join $_cli_dir "maintainer.enabled"]]} {
-        set maintainer_mode 1
+    variable gate_token_sha256 "5a48b6d2c4a177f5cd9dabf09596e9eaf3afe5aad42caae2ef2a77165e0fc688"
+    variable gate_marker [file join [file dirname [info script]] "maintainer.enabled"]
+}
+
+# True when $marker holds a token whose SHA-256 is gate_token_sha256. main.tcl
+# loads sha256 before the arguments are parsed; when it is missing the gate
+# stays shut rather than failing open.
+proc ::CLI::gate_open {marker} {
+    variable gate_token_sha256
+    if {![file isfile $marker]} { return 0 }
+    if {[catch {package require sha256}]} { return 0 }
+    if {[catch {
+        set fh [open $marker r]
+        set token [string trim [read $fh]]
+        close $fh
+    }]} { return 0 }
+    if {$token eq ""} { return 0 }
+    return [expr {[::sha2::sha256 -hex $token] eq $gate_token_sha256}]
+}
+
+# Derive maintainer_mode from the gate, unless a caller already forced it on.
+proc ::CLI::resolve_gate {} {
+    variable maintainer_mode
+    if {!$maintainer_mode} {
+        set maintainer_mode [::CLI::gate_open $::CLI::gate_marker]
     }
-    unset -nocomplain _cli_dir
+    return $maintainer_mode
 }
 
 # --- Parse command line arguments ---
@@ -46,6 +70,9 @@ proc ::CLI::parse {argv} {
     variable show_salt 0
     variable baseline_mode 0
     variable baseline_filter ""
+
+    # Maintainer gate: derive mode from the marker unless forced on.
+    ::CLI::resolve_gate
 
     set i 0
     set argc [llength $argv]

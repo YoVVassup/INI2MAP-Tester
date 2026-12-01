@@ -14,6 +14,8 @@ source [file join $script_dir data.tcl]
 source [file join $script_dir logging.tcl]
 
 set ::app_dir $script_dir
+lappend auto_path [file join $script_dir "others" "sha256"]
+package require sha256
 source [file join $script_dir cli.tcl]
 
 # The tests below cover the maintainer-only options (--salt / --show-salt), so
@@ -68,6 +70,7 @@ proc release_cli_probe {args} {
 set ::app_dir $root
 source [file join $root cli.tcl]
 set ::CLI::maintainer_mode 0
+set ::CLI::gate_marker [file join $root tests _tmp release_probe_absent.enabled]
 if {[lindex $argv 1] eq "help"} {
     ::CLI::show_help
     exit 0
@@ -214,6 +217,55 @@ test cli-release-help-hides-salt "release help hides the maintainer options" -bo
     lassign [release_cli_probe help] code exitcode out
     list $code $exitcode [string match {*--salt*} $out] [string match {*--baseline*} $out]
 } -result {0 0 0 1}
+
+# --------------------------------------------------------------------------
+# Maintainer gate: the marker must carry the maintainer token. A marker dropped
+# into an unpacked payload - empty or with any other text - opens nothing, which
+# is what the marker-only check used to allow.
+# --------------------------------------------------------------------------
+set gate_token_sha256_backup $::CLI::gate_token_sha256
+
+proc gate_probe {marker_content} {
+    global test_tmpdir
+    set marker [file join $test_tmpdir "gate_marker.enabled"]
+    file delete -force $marker
+    if {$marker_content ne "<absent>"} {
+        set fh [open $marker w]
+        puts -nonewline $fh $marker_content
+        close $fh
+    }
+    set opened [::CLI::gate_open $marker]
+    file delete -force $marker
+    return $opened
+}
+
+set ::CLI::gate_token_sha256 [::sha2::sha256 -hex "unit-test-token"]
+
+test cli-gate-token-accepted "marker with the token opens the gate" -body {
+    gate_probe "unit-test-token\n"
+} -result 1
+
+test cli-gate-token-mismatch "marker with other text stays shut" -body {
+    gate_probe "some-other-token"
+} -result 0
+
+test cli-gate-marker-empty "empty marker stays shut" -body {
+    gate_probe ""
+} -result 0
+
+test cli-gate-marker-absent "missing marker stays shut" -body {
+    gate_probe "<absent>"
+} -result 0
+
+test cli-gate-forced-mode "resolve_gate keeps a forced maintainer mode" -body {
+    set saved $::CLI::maintainer_mode
+    set ::CLI::maintainer_mode 1
+    set forced [::CLI::resolve_gate]
+    set ::CLI::maintainer_mode $saved
+    set forced
+} -result 1
+
+set ::CLI::gate_token_sha256 $gate_token_sha256_backup
 
 # --------------------------------------------------------------------------
 # Test 11: parse sets baseline_filter
