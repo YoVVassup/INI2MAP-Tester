@@ -68,6 +68,12 @@ jobs:
           INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
         run: tclsh tests/test_fuzz_parsers.tcl
 
+      - name: test_golden_checks.tcl
+        shell: pwsh
+        env:
+          INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
+        run: tclsh tests/test_golden_checks.tcl
+
   secrets-gate:
     name: Check salt secret
     runs-on: ubuntu-latest
