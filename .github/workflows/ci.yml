@@ -70,4 +70,9 @@ jobs:
         shell: pwsh
         env:
           INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
-        run: tclsh crypto_utils.tcl --check-salt --scope momt
+        run: |
+          foreach ($scope in @('momt','ra2mt','ra2yrmt')) {
+            Write-Host "=== scope: $scope ==="
+            tclsh crypto_utils.tcl --check-salt --scope $scope
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
