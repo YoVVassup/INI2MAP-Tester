@@ -40,8 +40,10 @@ jobs:
         shell: pwsh
         run: ./tools/sync_vfs.ps1
 
-      - name: test_crypto_utils_cli.tcl (deterministic, no salt needed)
+      - name: test_crypto_utils_cli.tcl
         shell: pwsh
+        env:
+          INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
         run: tclsh tests/test_crypto_utils_cli.tcl
 
   preflight-salt:

@@ -12,6 +12,27 @@ set test_tmpdir [file join $script_dir "tests" "_tmp"]
 file mkdir $test_tmpdir
 set crypto_util [file join $script_dir "crypto_utils.tcl"]
 
+# Salt availability constraint: salt-dependent tests (decrypt of real .enc,
+# --check-salt success) only run when a salt can be resolved from env/registry/settings.cfg.
+tcltest::testConstraint salt_available 0
+set _salt_available 0
+if {[info exists ::env(INI2MAP_SALT)] && [string trim $::env(INI2MAP_SALT)] ne ""} {
+    set _salt_available 1
+} else {
+    catch {
+        set _cfg [source [file join $script_dir "settings.cfg"]]
+        if {[dict exists $_cfg v2_salt] && [dict get $_cfg v2_salt] ne ""} { set _salt_available 1 }
+    }
+    if {!$_salt_available} {
+        catch {
+            source [file join $script_dir "salt.tcl"]
+            ::Salt::set_scope "momt"
+            if {[::Salt::read_registry] ne ""} { set _salt_available 1 }
+        }
+    }
+}
+tcltest::testConstraint salt_available $_salt_available
+
 proc run_crypto_utils {args} {
     global crypto_util
     set tclsh [info nameofexecutable]
@@ -152,7 +173,7 @@ test cu-usage "usage text shown when no files and no mode" -body {
 # (regression: a buggy self-test native call corrupts the heap
 # and crashes every subsequent native call)
 # --------------------------------------------------------------------------
-test cu-decrypt-buffer-v2 "decrypt_buffer_v2 works after round-trip self-test" -body {
+test cu-decrypt-buffer-v2 "decrypt_buffer_v2 works after round-trip self-test" -constraints salt_available -body {
     source $crypto_util
     # Operational salt: env > HKCU registry (scoped) > carrier > settings.cfg
     set salt ""
@@ -203,7 +224,7 @@ test cu-make-carrier "make-carrier writes a carrier1 payload" -body {
 # --------------------------------------------------------------------------
 # Test 8: --check-salt succeeds when a salt is available
 # --------------------------------------------------------------------------
-test cu-check-salt-ok "check-salt succeeds when a salt is available" -body {
+test cu-check-salt-ok "check-salt succeeds when a salt is available" -constraints salt_available -body {
     lassign [run_crypto_utils --check-salt] code output
     list $code [string match "*Salt OK:*" $output]
 } -result {0 1}

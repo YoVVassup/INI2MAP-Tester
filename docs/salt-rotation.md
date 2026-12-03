@@ -1,8 +1,11 @@
 # Git history cleanup and salt rotation (one-time, manual)
 
+> **STATUS:** Executed on 2026-12-03 (commit `cd78f1a`, history rewritten,
+> salts rotated, `.enc` re-encrypted, force-pushed). The steps below are kept
+> as the audit trail / reference for any future rotation.
+>
 > **WARNING:** these steps rewrite published history and invalidate every
-> previously shipped `.enc` file. Run them only with explicit authorization and
-> coordinate with all users. They are NOT executed by any build step.
+> previously shipped `.enc` file. Run them only with explicit authorization.
 
 ## 1. Audit for leaked secrets
 
