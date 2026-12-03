@@ -52,6 +52,16 @@ jobs:
           INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
         run: tclsh tests/test_map_rules_smoke.tcl
 
+      - name: test_map_parser_loadmap.tcl
+        shell: pwsh
+        run: tclsh tests/test_map_parser_loadmap.tcl
+
+      - name: test_rules_parser_loadrules.tcl
+        shell: pwsh
+        env:
+          INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
+        run: tclsh tests/test_rules_parser_loadrules.tcl
+
   secrets-gate:
     name: Check salt secret
     runs-on: ubuntu-latest
