@@ -27,6 +27,15 @@ set "DO_MO=1"
 
 :variants_ok
 
+rem Preflight: verify a V2 salt exists for each variant being built.
+echo.
+echo Preflight: checking V2 salt availability...
+if "%DO_RA2%"=="1" (tclsh crypto_utils.tcl --check-salt --scope ra2mt & if errorlevel 1 goto :done)
+if "%DO_YR%"=="1" (tclsh crypto_utils.tcl --check-salt --scope ra2yrmt & if errorlevel 1 goto :done)
+if "%DO_MO%"=="1" (tclsh crypto_utils.tcl --check-salt --scope momt & if errorlevel 1 goto :done)
+echo Preflight OK.
+echo.
+
 rem Check ResourceHacker
 if not exist "tools\ResourceHacker.exe" (
     echo ResourceHacker.exe not found. Downloading from angusj.com...
