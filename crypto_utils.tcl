@@ -7,6 +7,7 @@
 #   --salt <hex> <files...>             Encrypt given files to <base>_enc<ext>
 #   --encrypt-originals [options]       Encrypt everything in original_files/ (all
 #                                       variant subfolders) to .enc in the project root
+#   --check-salt [--scope <name>]       Preflight: verify a V2 salt is available
 #
 # Options for --encrypt-originals:
 #   --salt <hex>        V2 salt (default: v2_salt from settings.cfg)
@@ -52,18 +53,21 @@ if {[catch {
     exit 1
 }
 
+# Preflight mode only checks salt availability; skip the DLL banner there.
+set _preflight_mode [expr {[lsearch -exact $argv "--check-salt"] >= 0}]
 set version [get_version]
-puts "CryptoVisionLib version: $version"
+if {!$_preflight_mode} { puts "CryptoVisionLib version: $version" }
 
 if {[test_key] != 0} {
     puts "Key verification error: [crypto_last_error_msg]"
+    flush stdout
     exit 1
 } else {
-    puts "Key is valid"
+    if {!$_preflight_mode} { puts "Key is valid" }
 }
 
 set dll_hash_val [get_dll_hash]
-puts "DLL SHA-256: $dll_hash_val"
+if {!$_preflight_mode} { puts "DLL SHA-256: $dll_hash_val" }
 
 proc encrypt_ini_v2 {input output salt_hex} {
     if {![regexp {^[0-9a-fA-F]+$} $salt_hex] || [string length $salt_hex] % 2 != 0} {
@@ -237,10 +241,7 @@ proc verify_dll_hash {force} {
     puts "  loaded DLL is:        $actual"
     puts "  .enc files embed the loaded DLL hash, so the app will reject them"
     puts "  unless settings.cfg is updated (or --force is used)."
-    if {!$force} {
-        puts "ABORT: re-run with --force to encrypt anyway."
-        return 0
-    }
+    if {!$force} { return 0 }
     puts "Continuing because --force was given."
     return 1
 }
@@ -253,6 +254,7 @@ if {[llength $argv] > 0} {
     set force 0
     set dry_run 0
     set make_carrier 0
+    set check_salt 0
     set scope_arg ""
     set carrier_out ""
     set i 0
@@ -288,6 +290,9 @@ if {[llength $argv] > 0} {
             "--make-carrier" {
                 set make_carrier 1
             }
+            "--check-salt" {
+                set check_salt 1
+            }
             "--scope" {
                 incr i
                 if {$i >= $argc} {
@@ -311,20 +316,43 @@ if {[llength $argv] > 0} {
         incr i
     }
 
+    # An explicit --scope wins over salt_scope from settings.cfg for the modes
+    # below (--check-salt, --make-carrier); resolve_from_cfg honours it via
+    # scope_locked. Centralised here so the two modes stay in sync.
+    if {$scope_arg ne ""} {
+        ::Salt::set_scope $scope_arg
+        set ::Salt::scope_locked 1
+    }
+
+    if {$check_salt} {
+        if {![verify_dll_hash 0]} {
+            puts "ABORT: DLL hash mismatch - do not ship; fix the DLL or update settings.cfg."
+            flush stdout
+            exit 1
+        }
+        set salt_hex [resolve_v2_salt]
+        if {$salt_hex eq ""} {
+            puts "PREFLIGHT FAILED: no V2 salt for scope '[::Salt::get_scope]'."
+            puts ""
+            puts "A build without a salt ships an exe that cannot decrypt its .enc"
+            puts "files (runtime: \"V2 file but no salt provided\")."
+            puts ""
+            puts "Provide a salt via one of:"
+            puts "  - env INI2MAP_SALT=<64-hex>"
+            puts "  - an existing settings.local.cfg carrier (imported on first run)"
+            puts "  - v2_salt in settings.cfg (legacy fallback)"
+            puts ""
+            puts "Scopes: momt (MOMT), ra2mt (RA2MT), ra2yrmt (RA2YRMT)."
+            exit 1
+        }
+        puts "Salt OK: scope=[::Salt::get_scope] source=[resolve_salt_source]"
+        exit 0
+    }
+
     if {$make_carrier} {
         if {![llength [info procs ::Salt::carrier_write]]} {
             puts "ERROR: salt.tcl not available - cannot generate a carrier"
             exit 1
-        }
-        if {$scope_arg ne ""} {
-            ::Salt::set_scope $scope_arg
-            # Explicit --scope wins over salt_scope from settings.cfg:
-            # resolve_from_cfg must not re-apply the cfg scope (it would make
-            # the registry lookup run under the wrong scope key).
-            set ::Salt::scope_locked 1
-        } else {
-            set sc [crypto_config_value "salt_scope"]
-            if {$sc ne ""} { ::Salt::set_scope $sc }
         }
         if {$salt_hex eq ""} {
             set salt_hex [resolve_v2_salt]
@@ -334,6 +362,7 @@ if {[llength $argv] > 0} {
         }
         if {$salt_hex eq ""} {
             puts "ERROR: no salt (env/registry/carrier/settings.cfg) - carrier not written"
+            puts "Hint: set INI2MAP_SALT=<64-hex> or import a carrier into the registry first."
             exit 1
         }
         set cfg_hash [crypto_config_value "crypto_dll_expected_hash"]
@@ -360,6 +389,7 @@ if {[llength $argv] > 0} {
         puts "DLL SHA-256: [get_dll_hash]"
         puts ""
         if {![verify_dll_hash $force]} {
+            puts "ABORT: re-run with --force to encrypt anyway."
             exit 1
         }
         if {$salt_hex eq ""} {
