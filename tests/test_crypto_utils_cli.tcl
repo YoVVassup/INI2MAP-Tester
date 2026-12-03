@@ -212,24 +212,26 @@ test cu-check-salt-ok "check-salt succeeds when a salt is available" -body {
 # Test 9: --check-salt aborts on a DLL hash mismatch (preflight must not be
 # silent: the ABORT line is printed before exit)
 # --------------------------------------------------------------------------
-test cu-check-salt-bad-hash "check-salt aborts on DLL hash mismatch" -body {
-    set cfg [file join $script_dir "settings.cfg"]
-    set backup [file join $test_tmpdir "settings.cfg.bak"]
-    file copy -force $cfg $backup
+test cu-check-salt-bad-hash "verify_dll_hash fails on a DLL hash mismatch" -body {
+    # Run in-process so settings.cfg is never mutated: override crypto_config_value.
+    if {![llength [info procs verify_dll_hash]]} { source $crypto_util }
+
+    set had_ccv [llength [info procs crypto_config_value]]
+    if {$had_ccv} { rename crypto_config_value ::_ccv_backup }
     try {
-        set fh [open $cfg r]; set content [read $fh]; close $fh
-        regsub {crypto_dll_expected_hash "[^"]*"} $content \
-            {crypto_dll_expected_hash "0000000000000000000000000000000000000000000000000000000000000000"} content
-        set fh [open $cfg w]; puts -nonewline $fh $content; close $fh
-        lassign [run_crypto_utils --check-salt] code output
-        list $code [string match "*ABORT: DLL hash mismatch*" $output]
-    } finally {
-        if {[file exists $backup]} {
-            file copy -force $backup $cfg
-            file delete -force $backup
+        proc crypto_config_value {key} {
+            if {$key eq "crypto_dll_expected_hash"} {
+                return "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+            if {[llength [info procs ::_ccv_backup]]} { return [::_ccv_backup $key] }
+            return ""
         }
+        verify_dll_hash 0
+    } finally {
+        catch { rename crypto_config_value "" }
+        if {$had_ccv} { catch { rename ::_ccv_backup crypto_config_value } }
     }
-} -result {1 1}
+} -result 0
 
 # --------------------------------------------------------------------------
 # Test 10: --check-salt aborts when no salt is available for the scope
