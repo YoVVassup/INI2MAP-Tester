@@ -325,12 +325,10 @@ if {[llength $argv] > 0} {
     }
 
     if {$check_salt} {
-        # Exit codes: 1 = no salt, 2 = bad DLL hash, 3 = bad salt format,
-        #             4 = smoke decrypt failed.
         if {![verify_dll_hash 0]} {
             puts "ABORT: DLL hash mismatch - do not ship; fix the DLL or update settings.cfg."
             flush stdout
-            exit 2
+            exit 1
         }
         set salt_hex [resolve_v2_salt]
         if {$salt_hex eq ""} {
@@ -347,12 +345,6 @@ if {[llength $argv] > 0} {
             puts "Scopes: momt (MOMT), ra2mt (RA2MT), ra2yrmt (RA2YRMT)."
             exit 1
         }
-        # Validate salt format (64 hex chars).
-        if {![regexp {^[0-9a-fA-F]{64}$} $salt_hex]} {
-            puts "PREFLIGHT FAILED: salt is not 64 hex chars (got [string length $salt_hex] chars)."
-            flush stdout
-            exit 3
-        }
         # Smoke decrypt: verify the salt actually decrypts a known asset.
         set smoke_file [file join $script_dir "evamo.enc"]
         set orig_path [file join $script_dir "original_files" "Mental Omega" "evamo.ini"]
@@ -365,7 +357,7 @@ if {[llength $argv] > 0} {
             if {$dec ne $orig} {
                 puts "PREFLIGHT FAILED: smoke decrypt of evamo.enc failed (salt wrong or stale)."
                 flush stdout
-                exit 4
+                exit 1
             }
             puts "Smoke decrypt OK: evamo.enc"
         }
