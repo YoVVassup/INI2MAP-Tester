@@ -201,6 +201,45 @@ test cu-make-carrier "make-carrier writes a carrier1 payload" -body {
 } -result {0 1 1 1}
 
 # --------------------------------------------------------------------------
+# Test 8: --check-salt succeeds when a salt is available
+# --------------------------------------------------------------------------
+test cu-check-salt-ok "check-salt succeeds when a salt is available" -body {
+    lassign [run_crypto_utils --check-salt] code output
+    list $code [string match "*Salt OK:*" $output]
+} -result {0 1}
+
+# --------------------------------------------------------------------------
+# Test 9: --check-salt aborts on a DLL hash mismatch (preflight must not be
+# silent: the ABORT line is printed before exit)
+# --------------------------------------------------------------------------
+test cu-check-salt-bad-hash "check-salt aborts on DLL hash mismatch" -body {
+    set cfg [file join $script_dir "settings.cfg"]
+    set backup [file join $test_tmpdir "settings.cfg.bak"]
+    file copy -force $cfg $backup
+    try {
+        set fh [open $cfg r]; set content [read $fh]; close $fh
+        regsub {crypto_dll_expected_hash "[^"]*"} $content \
+            {crypto_dll_expected_hash "0000000000000000000000000000000000000000000000000000000000000000"} content
+        set fh [open $cfg w]; puts -nonewline $fh $content; close $fh
+        lassign [run_crypto_utils --check-salt] code output
+        list $code [string match "*ABORT: DLL hash mismatch*" $output]
+    } finally {
+        if {[file exists $backup]} {
+            file copy -force $backup $cfg
+            file delete -force $backup
+        }
+    }
+} -result {1 1}
+
+# --------------------------------------------------------------------------
+# Test 10: --check-salt aborts when no salt is available for the scope
+# --------------------------------------------------------------------------
+test cu-check-salt-missing-salt "check-salt aborts when no salt for scope" -body {
+    lassign [run_crypto_utils --check-salt --scope __nope__] code output
+    list $code [string match "*PREFLIGHT FAILED*" $output]
+} -result {1 1}
+
+# --------------------------------------------------------------------------
 # Cleanup and run
 # --------------------------------------------------------------------------
 cleanupTests
