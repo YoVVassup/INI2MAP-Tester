@@ -22,7 +22,6 @@ third_party/ffidl
 third_party/patch_key
 
 # Downloaded tools
-tools/base.exe
 tools/ResourceHacker.exe
 tools/RH.nupkg
 tools/RH_tmp/
