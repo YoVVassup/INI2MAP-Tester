@@ -84,36 +84,13 @@ if {$::Crypto::v2_salt eq ""} {
 }
 set _crypto_ok [::Crypto::init]
 
-::Config::load
-::Config::validate
-
-if {$::CLI::salt ne ""} { set ::Crypto::v2_salt $::CLI::salt } elseif {[info exists ::Config::v2_salt] && $::Config::v2_salt ne ""} { set ::Crypto::v2_salt $::Config::v2_salt }
-
 # ------------------------------------------------------------------
-# Synthetic map fixture (always, for CI consistency)
+# Synthetic rules (rulesmo.enc + aimo.enc) if missing (before Config::validate)
 # ------------------------------------------------------------------
-set _tmpdir [file join $map_dir "tests" "_tmp"]
-file mkdir $_tmpdir
-set _test_map [file join $_tmpdir "synthetic_golden.map"]
-set fh [open $_test_map w]
-puts $fh "\[Map\]"
-puts $fh "Size=0,0,50,50"
-puts $fh "Theater=TEMPERATE"
-puts $fh ""
-puts $fh "\[Basic\]"
-puts $fh "Name=SyntheticGolden"
-puts $fh ""
-puts $fh "\[CellTags\]"
-puts $fh "0=Tag"
-close $fh
-
-# ------------------------------------------------------------------
-# Synthetic rules (rulesmo.enc + aimo.enc) if missing
-# ------------------------------------------------------------------
+file mkdir [file join $map_dir "original_files" "Mental Omega"]
 set _rules_enc [file join $map_dir "rulesmo.enc"]
 set _rules_ini [file join $map_dir "original_files" "Mental Omega" "rulesmo.ini"]
-if {![file exists $_rules_enc] && $_crypto_ok} {
-    file mkdir [file join $map_dir "original_files" "Mental Omega"]
+if {![file exists $_rules_enc]} {
     if {![file exists $_rules_ini]} {
         set fh [open $_rules_ini w]
         puts $fh "\[InfantryTypes\]"
@@ -138,22 +115,44 @@ if {![file exists $_rules_enc] && $_crypto_ok} {
         puts $fh "Name=Synthetic"
         close $fh
     }
-    set _tclsh [info nameofexecutable]
-    catch { exec $_tclsh [file join $map_dir "crypto_utils.tcl"] --encrypt-originals --salt $::Crypto::v2_salt 2>@1 }
 }
 set _ai_enc [file join $map_dir "aimo.enc"]
 set _ai_ini [file join $map_dir "original_files" "Mental Omega" "aimo.ini"]
-if {![file exists $_ai_enc] && $_crypto_ok} {
-    file mkdir [file join $map_dir "original_files" "Mental Omega"]
+if {![file exists $_ai_enc]} {
     if {![file exists $_ai_ini]} {
         set fh [open $_ai_ini w]
         puts $fh "\[AITriggerTypes\]"
         puts $fh "0=TestTrigger"
         close $fh
     }
+}
+if {($_crypto_ok) && (![file exists $_rules_enc] || ![file exists $_ai_enc])} {
     set _tclsh [info nameofexecutable]
     catch { exec $_tclsh [file join $map_dir "crypto_utils.tcl"] --encrypt-originals --salt $::Crypto::v2_salt 2>@1 }
 }
+
+::Config::load
+::Config::validate
+
+if {$::CLI::salt ne ""} { set ::Crypto::v2_salt $::CLI::salt } elseif {[info exists ::Config::v2_salt] && $::Config::v2_salt ne ""} { set ::Crypto::v2_salt $::Config::v2_salt }
+
+# ------------------------------------------------------------------
+# Synthetic map fixture (always, for CI consistency)
+# ------------------------------------------------------------------
+set _tmpdir [file join $map_dir "tests" "_tmp"]
+file mkdir $_tmpdir
+set _test_map [file join $_tmpdir "synthetic_golden.map"]
+set fh [open $_test_map w]
+puts $fh "\[Map\]"
+puts $fh "Size=0,0,50,50"
+puts $fh "Theater=TEMPERATE"
+puts $fh ""
+puts $fh "\[Basic\]"
+puts $fh "Name=SyntheticGolden"
+puts $fh ""
+puts $fh "\[CellTags\]"
+puts $fh "0=Tag"
+close $fh
 
 # ------------------------------------------------------------------
 # Run full pipeline
