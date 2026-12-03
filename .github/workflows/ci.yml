@@ -29,7 +29,9 @@ jobs:
       - name: Verify tclsh
         shell: pwsh
         run: |
-          "puts [info patchlevel]" | tclsh
+          $verifyTcl = Join-Path $env:RUNNER_TEMP "verify.tcl"
+          Set-Content -Path $verifyTcl -Value 'puts [info patchlevel]' -Encoding ascii
+          tclsh $verifyTcl
 
       - name: check_boxes.py
         run: python tools/check_boxes.py
@@ -60,7 +62,9 @@ jobs:
       - name: Verify tclsh
         shell: pwsh
         run: |
-          "puts [info patchlevel]" | tclsh
+          $verifyTcl = Join-Path $env:RUNNER_TEMP "verify.tcl"
+          Set-Content -Path $verifyTcl -Value 'puts [info patchlevel]' -Encoding ascii
+          tclsh $verifyTcl
 
       - name: Preflight (env salt)
         shell: pwsh
