@@ -46,10 +46,25 @@ jobs:
           INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
         run: tclsh tests/test_crypto_utils_cli.tcl
 
+  secrets-gate:
+    name: Check salt secret
+    runs-on: ubuntu-latest
+    outputs:
+      has-salt: ${{ steps.check.outputs.has-salt }}
+    steps:
+      - id: check
+        run: |
+          if [ -n "${{ secrets.INI2MAP_SALT }}" ]; then
+            echo "has-salt=true" >> $GITHUB_OUTPUT
+          else
+            echo "has-salt=false" >> $GITHUB_OUTPUT
+          fi
+
   preflight-salt:
     name: Preflight with salt (E2E)
     runs-on: windows-latest
-    if: ${{ secrets.INI2MAP_SALT != '' }}
+    needs: secrets-gate
+    if: needs.secrets-gate.outputs.has-salt == 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
