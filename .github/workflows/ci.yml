@@ -18,8 +18,18 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Install Tcl
-        run: choco install tcl --yes --no-progress
+      - name: Make Tcl available as tclsh
+        shell: pwsh
+        run: |
+          $tclDir = Join-Path $env:RUNNER_TEMP "tcl"
+          New-Item -ItemType Directory -Force -Path $tclDir | Out-Null
+          Copy-Item tools/base.exe (Join-Path $tclDir "tclsh.exe")
+          $tclDir | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Verify tclsh
+        shell: pwsh
+        run: |
+          "puts [info patchlevel]" | tclsh
 
       - name: check_boxes.py
         run: python tools/check_boxes.py
@@ -39,8 +49,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install Tcl
-        run: choco install tcl --yes --no-progress
+      - name: Make Tcl available as tclsh
+        shell: pwsh
+        run: |
+          $tclDir = Join-Path $env:RUNNER_TEMP "tcl"
+          New-Item -ItemType Directory -Force -Path $tclDir | Out-Null
+          Copy-Item tools/base.exe (Join-Path $tclDir "tclsh.exe")
+          $tclDir | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Verify tclsh
+        shell: pwsh
+        run: |
+          "puts [info patchlevel]" | tclsh
+
       - name: Preflight (env salt)
         shell: pwsh
         env:
