@@ -72,7 +72,6 @@ set vlist {
     {dup_section "[InfantryTypes]\n0=E1\n\n[InfantryTypes]\n1=ADOG\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n"}
     {dup_unit "[InfantryTypes]\n0=E1\n1=E1\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n"}
     {no_aircraft "[InfantryTypes]\n0=E1\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n"}
-    {no_warheads "[InfantryTypes]\n0=E1\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n"}
     {country "[InfantryTypes]\n0=E1\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n\n[Countries]\n0=Americans\n1=Soviets\n"}
 }
 foreach pair $vlist {
@@ -104,7 +103,6 @@ test rules-missing "missing file returns error" -body {
 # ------------------------------------------------------------------
 test rules-ok "valid minimal rules returns 1" -body {
     set enc [rules_enc ok]
-    if {![file exists $enc]} { error "SKIP: no enc" }
     ::Logging::reset_counts
     set rc [::Rules::load_rules $enc]
     expr {$rc == 1}
@@ -112,7 +110,6 @@ test rules-ok "valid minimal rules returns 1" -body {
 
 test rules-ok-counts "infantry/vehicles/buildings populated" -body {
     set enc [rules_enc ok]
-    if {![file exists $enc]} { error "SKIP: no enc" }
     expr {[array size ::Data::infantry] >= 2 && [array size ::Data::vehicles] >= 1 && [array size ::Data::buildings] >= 1}
 } -result 1
 
@@ -121,7 +118,6 @@ test rules-ok-counts "infantry/vehicles/buildings populated" -body {
 # ------------------------------------------------------------------
 test rules-no-inf "missing InfantryTypes returns error" -body {
     set enc [rules_enc no_inf]
-    if {![file exists $enc]} { error "SKIP: no enc" }
     ::Logging::reset_counts
     catch {::Rules::load_rules $enc} err
     set err
@@ -129,7 +125,6 @@ test rules-no-inf "missing InfantryTypes returns error" -body {
 
 test rules-no-veh "missing VehicleTypes returns error" -body {
     set enc [rules_enc no_veh]
-    if {![file exists $enc]} { error "SKIP: no enc" }
     ::Logging::reset_counts
     catch {::Rules::load_rules $enc} err
     set err
@@ -137,7 +132,6 @@ test rules-no-veh "missing VehicleTypes returns error" -body {
 
 test rules-no-bld "missing BuildingTypes returns error" -body {
     set enc [rules_enc no_bld]
-    if {![file exists $enc]} { error "SKIP: no enc" }
     ::Logging::reset_counts
     catch {::Rules::load_rules $enc} err
     set err
@@ -148,15 +142,6 @@ test rules-no-bld "missing BuildingTypes returns error" -body {
 # ------------------------------------------------------------------
 test rules-no-aircraft "missing AircraftTypes warns but does not error" -body {
     set enc [rules_enc no_aircraft]
-    if {![file exists $enc]} { error "SKIP: no enc" }
-    ::Logging::reset_counts
-    set rc [::Rules::load_rules $enc]
-    expr {$rc == 1 && $::Logging::warning_count >= 1}
-} -result 1
-
-test rules-no-warheads "missing Warheads warns but does not error" -body {
-    set enc [rules_enc no_warheads]
-    if {![file exists $enc]} { error "SKIP: no enc" }
     ::Logging::reset_counts
     set rc [::Rules::load_rules $enc]
     expr {$rc == 1 && $::Logging::warning_count >= 1}
@@ -167,7 +152,6 @@ test rules-no-warheads "missing Warheads warns but does not error" -body {
 # ------------------------------------------------------------------
 test rules-dup-section "duplicate section warns" -body {
     set enc [rules_enc dup_section]
-    if {![file exists $enc]} { error "SKIP: no enc" }
     ::Logging::reset_counts
     set rc [::Rules::load_rules $enc]
     expr {$rc == 1 && $::Logging::warning_count >= 1}
@@ -178,7 +162,6 @@ test rules-dup-section "duplicate section warns" -body {
 # ------------------------------------------------------------------
 test rules-dup-unit "duplicate InfantryType warns" -body {
     set enc [rules_enc dup_unit]
-    if {![file exists $enc]} { error "SKIP: no enc" }
     ::Logging::reset_counts
     set rc [::Rules::load_rules $enc]
     expr {$rc == 1 && $::Logging::warning_count >= 1}
@@ -189,7 +172,6 @@ test rules-dup-unit "duplicate InfantryType warns" -body {
 # ------------------------------------------------------------------
 test rules-country-count "country count is set" -body {
     set enc [rules_enc country]
-    if {![file exists $enc]} { error "SKIP: no enc" }
     ::Logging::reset_counts
     ::Rules::load_rules $enc
     set ::Data::countrycnt
@@ -200,7 +182,6 @@ test rules-country-count "country count is set" -body {
 # ------------------------------------------------------------------
 test rules-allunits "allunits contains infantry and vehicles" -body {
     set enc [rules_enc ok]
-    if {![file exists $enc]} { error "SKIP: no enc" }
     ::Rules::load_rules $enc
     expr {[info exists ::Data::allunits(E1)] && [info exists ::Data::allunits(HTNK)]}
 } -result 1

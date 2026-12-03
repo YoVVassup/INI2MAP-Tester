@@ -23,13 +23,16 @@ proc ::MapParser::load_map_file {filename} {
         logputs "\n>> $filename not readable: $error"
         return -code error "Cannot open map file: $error"
     }
-    # Check for UTF-8 BOM (EF BB BF) at the beginning (read raw bytes so
-    # detection is independent of the system text encoding).
-    set _prev_enc [fconfigure $of -encoding]
-    fconfigure $of -encoding binary
-    set bom [read $of 3]
-    fconfigure $of -encoding $_prev_enc
-    if {[string equal $bom "\xEF\xBB\xBF"]} {
+    # Check for a UTF-8 BOM (EF BB BF) by reading the first 3 raw bytes,
+    # so detection does not depend on the system text encoding.
+    set bom_offset 0
+    if {![catch {open $filename rb} bf]} {
+        set bom [read $bf 3]
+        close $bf
+        if {[string equal $bom "\xEF\xBB\xBF"]} { set bom_offset 3 }
+    }
+    if {$bom_offset == 3} {
+        seek $of 3 start
         puts "INFO: UTF-8 BOM detected and skipped in $filename"
     } else {
         seek $of 0 start

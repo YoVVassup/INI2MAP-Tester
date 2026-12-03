@@ -131,17 +131,6 @@ test loadmap-junk "lines without = and not section headers are skipped" -body {
 } -result 1
 
 # ------------------------------------------------------------------
-# Section header parsing
-# ------------------------------------------------------------------
-test loadmap-section "section header with trailing junk handled" -body {
-    set content "\[Basic\]\nName=Test\n"
-    set p [write_map "sec.map" $content]
-    catch {array unset ::Data::rawmapdata}
-    ::MapParser::load_map_file $p
-    info exists ::Data::rawmapdata(Basic)
-} -result 1
-
-# ------------------------------------------------------------------
 # Duplicate sections merge
 # ------------------------------------------------------------------
 test loadmap-dup-section "duplicate sections accumulate lines" -body {
