@@ -159,32 +159,16 @@ test cu-encrypt-verify "encrypt-originals to temp dir, decryptable output" -body
     lassign [run_crypto_utils --encrypt-originals --salt $fixed --out $outdir] code output
     set produced [llength [glob -nocomplain -directory $outdir *.enc]]
     set expected [count_unique_enc_names]
-    # Verify a small file: evamo.enc should decrypt back to evamo.ini via decrypt_helper
+    # Verify a small file: evamo.enc should decrypt back to evamo.ini in-process.
     set ok 0
     if {$code == 0 && $produced == $expected} {
-        set helper [file join [file dirname [info script]] ".." "decrypt_helper.tcl"]
-        set helper [file normalize $helper]
-        set dec_file [file join $test_tmpdir "momt_enc_out_evamo.bin"]
-        set tclsh [info nameofexecutable]
-        catch {
-            exec cmd /c "$tclsh $helper --salt 00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff [file dirname $helper] $outdir/evamo.enc > $dec_file 2>nul"
-        }
-        if {[file exists $dec_file]} {
-            set fh [open $dec_file r]
-            fconfigure $fh -translation binary
-            set raw [read $fh]
-            close $fh
-            if {[string length $raw] > 4} {
-                binary scan [string range $raw 0 3] i len
-                set payload [string range $raw 4 end]
-                set orig_fh [open [file join [file dirname $helper] "original_files" "Mental Omega" "evamo.ini"] r]
-                fconfigure $orig_fh -translation binary
-                set orig [read $orig_fh]
-                close $orig_fh
-                set ok [expr {$len == [string length $orig] && $payload eq $orig}]
-            }
-            file delete -force $dec_file
-        }
+        if {![llength [info procs decrypt_buffer_v2]]} { source $crypto_util }
+        set dec [decrypt_buffer_v2 [file join $outdir "evamo.enc"] $fixed]
+        set orig_fh [open [file join $script_dir "original_files" "Mental Omega" "evamo.ini"] r]
+        fconfigure $orig_fh -translation binary
+        set orig [read $orig_fh]
+        close $orig_fh
+        set ok [expr {$dec ne "" && $dec eq $orig}]
     }
     file delete -force $outdir
     list $code [expr {$produced == $expected}] $ok
