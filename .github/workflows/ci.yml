@@ -62,6 +62,12 @@ jobs:
           INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
         run: tclsh tests/test_rules_parser_loadrules.tcl
 
+      - name: test_fuzz_parsers.tcl
+        shell: pwsh
+        env:
+          INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
+        run: tclsh tests/test_fuzz_parsers.tcl
+
   secrets-gate:
     name: Check salt secret
     runs-on: ubuntu-latest
