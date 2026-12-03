@@ -85,53 +85,65 @@ if {$::Crypto::v2_salt eq ""} {
 set _crypto_ok [::Crypto::init]
 
 # ------------------------------------------------------------------
-# Synthetic rules (rulesmo.enc + aimo.enc) if missing (before Config::validate)
+# Synthetic rules: use isolated filenames so real .enc files are never touched
 # ------------------------------------------------------------------
-file mkdir [file join $map_dir "original_files" "Mental Omega"]
-set _rules_enc [file join $map_dir "rulesmo.enc"]
-set _rules_ini [file join $map_dir "original_files" "Mental Omega" "rulesmo.ini"]
-if {![file exists $_rules_enc]} {
-    if {![file exists $_rules_ini]} {
-        set fh [open $_rules_ini w]
-        puts $fh "\[InfantryTypes\]"
-        puts $fh "0=E1"
-        puts $fh "1=ADOG"
-        puts $fh ""
-        puts $fh "\[VehicleTypes\]"
-        puts $fh "0=HTNK"
-        puts $fh "1=MTNK"
-        puts $fh ""
-        puts $fh "\[BuildingTypes\]"
-        puts $fh "0=FACT"
-        puts $fh "1=POWR"
-        puts $fh ""
-        puts $fh "\[Warheads\]"
-        puts $fh "0=SA"
-        puts $fh ""
-        puts $fh "\[Projectiles\]"
-        puts $fh "0=Invisible"
-        puts $fh ""
-        puts $fh "\[General\]"
-        puts $fh "Name=Synthetic"
-        close $fh
+set _tmpdir [file join $map_dir "tests" "_tmp"]
+file mkdir $_tmpdir
+set _syn_rules_ini [file join $_tmpdir "synthetic_rulesmo.ini"]
+set _syn_rules_enc [file join $_tmpdir "synthetic_rulesmo.enc"]
+set _syn_ai_ini   [file join $_tmpdir "synthetic_aimo.ini"]
+set _syn_ai_enc   [file join $_tmpdir "synthetic_aimo.enc"]
+
+    # Write synthetic ini sources
+    set fh [open $_syn_rules_ini w]
+    puts $fh "\[InfantryTypes\]"
+    puts $fh "0=E1"
+    puts $fh "1=ADOG"
+    puts $fh ""
+    puts $fh "\[VehicleTypes\]"
+    puts $fh "0=HTNK"
+    puts $fh "1=MTNK"
+    puts $fh ""
+    puts $fh "\[BuildingTypes\]"
+    puts $fh "0=FACT"
+    puts $fh "1=POWR"
+    puts $fh ""
+    puts $fh "\[Warheads\]"
+    puts $fh "0=SA"
+    puts $fh ""
+    puts $fh "\[Projectiles\]"
+    puts $fh "0=Invisible"
+    puts $fh ""
+    puts $fh "\[General\]"
+    puts $fh "Name=Synthetic"
+    close $fh
+
+    set fh [open $_syn_ai_ini w]
+    puts $fh "\[AITriggerTypes\]"
+    puts $fh "0=TestTrigger"
+    close $fh
+
+    # Encrypt directly to isolated .enc files (no staging of real files)
+    if {![file exists $_syn_rules_enc] || ![file exists $_syn_ai_enc]} {
+        source [file join $map_dir "crypto_utils.tcl"]
+        encrypt_ini_v2 $_syn_rules_ini $_syn_rules_enc $::Crypto::v2_salt
+        encrypt_ini_v2 $_syn_ai_ini   $_syn_ai_enc   $::Crypto::v2_salt
     }
-}
-set _ai_enc [file join $map_dir "aimo.enc"]
-set _ai_ini [file join $map_dir "original_files" "Mental Omega" "aimo.ini"]
-if {![file exists $_ai_enc]} {
-    if {![file exists $_ai_ini]} {
-        set fh [open $_ai_ini w]
-        puts $fh "\[AITriggerTypes\]"
-        puts $fh "0=TestTrigger"
-        close $fh
-    }
-}
-if {($_crypto_ok) && (![file exists $_rules_enc] || ![file exists $_ai_enc])} {
-    set _tclsh [info nameofexecutable]
-    catch { exec $_tclsh [file join $map_dir "crypto_utils.tcl"] --encrypt-originals --salt $::Crypto::v2_salt 2>@1 }
-}
+
 
 ::Config::load
+# Override to use synthetic isolated enc files; blank optional files for CI determinism
+set ::Data::ra2rul $_syn_rules_enc
+set ::Data::ra2ai  $_syn_ai_enc
+set ::Data::ra2art ""
+set ::Data::ra2snd ""
+set ::Data::ra2tm  ""
+set ::Data::ra2eva ""
+# Make paths relative-friendly: Config::validate joins ra2dir_abs + filename.
+# ra2rul is used as filename in Config::validate? It checks file exists fullpath.
+# Config::validate does: set fullpath [file join $::Data::ra2dir_abs $filename]
+# where filename = $::Data::ra2rul. If ra2rul is absolute path, file join handles it.
+# But ra2dir_abs is project root; joining with absolute path returns the absolute path. Good.
 ::Config::validate
 
 if {$::CLI::salt ne ""} { set ::Crypto::v2_salt $::CLI::salt } elseif {[info exists ::Config::v2_salt] && $::Config::v2_salt ne ""} { set ::Crypto::v2_salt $::Config::v2_salt }
