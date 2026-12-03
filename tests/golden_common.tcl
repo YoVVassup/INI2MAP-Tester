@@ -172,7 +172,7 @@ close $fh
 set ::Data::logproc ::Logging::logputs_impl
 ::Logging::reset_counts
 set ::Data::maperr {}
-set ::Data::path [file normalize [file join $map_dir ""]]
+set ::Data::path "[file normalize [file join $map_dir ""]]/"
 set ::Data::argv "synthetic_golden.map"
 set ::Data::started [clock milliseconds]
 set ::Data::animlog ""
