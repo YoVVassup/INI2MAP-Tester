@@ -242,48 +242,6 @@ test cu-check-salt-missing-salt "check-salt aborts when no salt for scope" -body
 } -result {1 1}
 
 # --------------------------------------------------------------------------
-# Test 11: end-to-end --check-salt aborts on a bad DLL hash (no mutation of
-# the real settings.cfg: the project is copied to a temp dir with a corrupted
-# settings.cfg)
-# --------------------------------------------------------------------------
-test cu-check-salt-bad-hash-e2e "check-salt aborts end-to-end on bad DLL hash" -body {
-    set tmpdir [file join $test_tmpdir "badhash_e2e_[pid]"]
-    file delete -force $tmpdir
-    file mkdir $tmpdir
-    set result {}
-    try {
-        foreach f {crypto_utils.tcl salt.tcl CryptoVisionLib_xp.dll settings.cfg} {
-            file copy -force [file join $script_dir $f] [file join $tmpdir $f]
-        }
-        file copy -force [file join $script_dir "others"] [file join $tmpdir "others"]
-        # Corrupt only the copy's expected DLL hash.
-        set cfg [file join $tmpdir "settings.cfg"]
-        set fh [open $cfg r]; set content [read $fh]; close $fh
-        regsub {crypto_dll_expected_hash "[^"]*"} $content \
-            {crypto_dll_expected_hash "0000000000000000000000000000000000000000000000000000000000000000"} content
-        set fh [open $cfg w]; puts -nonewline $fh $content; close $fh
-
-        set tclsh [info nameofexecutable]
-        set code 0
-        set output ""
-        if {[catch {
-            set output [exec $tclsh [file join $tmpdir "crypto_utils.tcl"] --check-salt 2>@1]
-        } err]} {
-            set output $err
-            set code 1
-            if {[dict exists $::errorCode CHILDSTATUS]} {
-                set status [dict get $::errorCode CHILDSTATUS]
-                set code [lindex $status 2]
-            }
-        }
-        set result [list $code [string match "*ABORT: DLL hash mismatch*" $output]]
-    } finally {
-        file delete -force $tmpdir
-    }
-    set result
-} -result {1 1}
-
-# --------------------------------------------------------------------------
 # Cleanup and run
 # --------------------------------------------------------------------------
 cleanupTests

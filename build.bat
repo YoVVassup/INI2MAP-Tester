@@ -36,6 +36,18 @@ if "%DO_MO%"=="1" (tclsh crypto_utils.tcl --check-salt --scope momt & if errorle
 echo Preflight OK.
 echo.
 
+rem Auto-regenerate tag_reference whitelist (tags-*.cfg) from the workbook.
+if exist "third_party\tag_reference\tag_reference.xlsx" (
+    echo Regenerating tag_reference whitelist...
+    powershell -NoProfile -ExecutionPolicy Bypass -File "third_party\tag_reference\generate_tags.ps1"
+    if errorlevel 1 (
+        echo BUILD FAILED: tag_reference regeneration failed
+        goto :done
+    )
+    echo Tag whitelist regenerated.
+    echo.
+)
+
 rem Check ResourceHacker
 if not exist "tools\ResourceHacker.exe" (
     echo ResourceHacker.exe not found. Downloading from angusj.com...
