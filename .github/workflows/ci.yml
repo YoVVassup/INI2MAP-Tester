@@ -28,12 +28,9 @@ jobs:
         shell: pwsh
         run: ./tools/sync_vfs.ps1
 
-      - name: run_all.tcl (1 expected failure without salt)
+      - name: test_crypto_utils_cli.tcl (deterministic, no salt needed)
         shell: pwsh
-        continue-on-error: true
-        run: tclsh tests/run_all.tcl
-        # run_all exits non-zero because of the single expected no-salt failure;
-        # treat as success for now. Tighten once E2E salt is wired (see e2e job).
+        run: tclsh tests/test_crypto_utils_cli.tcl
 
   preflight-salt:
     name: Preflight with salt (E2E)
