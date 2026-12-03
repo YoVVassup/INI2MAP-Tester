@@ -12,6 +12,7 @@ INI2MAP_Tester_logo.jpg
 original_files/
 *.enc
 settings.local.cfg
+settings.local.*.cfg
 README.modders.md
 MAINTAINER.md
 maintainer.enabled
@@ -34,3 +35,4 @@ _tmp/
 *.map
 *.html
 batch_summary.json
+salt.new
