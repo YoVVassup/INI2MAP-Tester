@@ -12,40 +12,63 @@ set test_tmpdir [file join $script_dir "tests" "_tmp"]
 file mkdir $test_tmpdir
 set crypto_util [file join $script_dir "crypto_utils.tcl"]
 
-# Salt availability constraint: salt-dependent tests (decrypt of real .enc,
-# --check-salt success) only run when a salt can be resolved from env/registry/settings.cfg.
-tcltest::testConstraint salt_available 0
-set _salt_available 0
-if {[info exists ::env(INI2MAP_SALT)] && [string trim $::env(INI2MAP_SALT)] ne ""} {
-    set _salt_available 1
-} else {
-    catch {
-        set _cfg [source [file join $script_dir "settings.cfg"]]
-        if {[dict exists $_cfg v2_salt] && [dict get $_cfg v2_salt] ne ""} { set _salt_available 1 }
+# --------------------------------------------------------------------------
+# Synthetic fixture setup: generate the gitignored game assets (original_files/
+# and evamo.enc) on demand so the test suite runs in CI without committing
+# copyrighted assets. Files are only created when missing; existing real assets
+# are never overwritten.
+# --------------------------------------------------------------------------
+proc _resolve_operational_salt {} {
+    global script_dir
+    set s ""
+    if {[info exists ::env(INI2MAP_SALT)] && [string trim $::env(INI2MAP_SALT)] ne ""} {
+        return [string trim $::env(INI2MAP_SALT)]
     }
-    if {!$_salt_available} {
+    catch {
+        source [file join $script_dir "salt.tcl"]
+        ::Salt::set_scope "momt"
+        set r [::Salt::read_registry]
+        if {$r ne ""} { set s $r }
+    }
+    if {$s eq ""} {
         catch {
-            source [file join $script_dir "salt.tcl"]
-            ::Salt::set_scope "momt"
-            if {[::Salt::read_registry] ne ""} { set _salt_available 1 }
+            set cfg [source [file join $script_dir "settings.cfg"]]
+            if {[dict exists $cfg v2_salt]} { set s [dict get $cfg v2_salt] }
         }
     }
+    return $s
 }
+
+# Ensure original_files/Mental Omega/ exists with a couple of tiny inputs.
+set _fix_root [file join $script_dir "original_files"]
+set _fix_dir [file join $_fix_root "Mental Omega"]
+file mkdir $_fix_dir
+foreach {_fix_name _fix_body} {sample.ini "sample fixture data" evamo.ini "evamo fixture data"} {
+    set _fix_path [file join $_fix_dir $_fix_name]
+    if {![file exists $_fix_path]} {
+        set _fh [open $_fix_path w]
+        fconfigure $_fh -translation binary
+        puts -nonewline $_fh $_fix_body
+        close $_fh
+    }
+}
+
+# Generate evamo.enc (encrypted with the operational salt) if it is missing,
+# so --check-salt smoke decrypt and cu-decrypt-buffer-v2 have a real target.
+set _setup_salt [_resolve_operational_salt]
+if {![file exists [file join $script_dir "evamo.enc"]] && $_setup_salt ne ""} {
+    set _tclsh [info nameofexecutable]
+    catch { exec $_tclsh [file join $script_dir "crypto_utils.tcl"] --encrypt-originals --salt $_setup_salt 2>@1 }
+}
+
+# Salt availability constraint.
+tcltest::testConstraint salt_available 0
+set _salt_available 0
+if {$_setup_salt ne ""} { set _salt_available 1 }
 tcltest::testConstraint salt_available $_salt_available
 
-# original_files/ availability: tests that read real game assets (evamo.enc,
-# original_files/...) only run when those gitignored assets are present.
-tcltest::testConstraint original_files_available 0
-set _of_available 0
-set _of_root [file join $script_dir "original_files"]
-if {[file isdirectory $_of_root]} {
-    set _of_n [llength [glob -nocomplain -directory $_of_root -types f *]]
-    foreach _of_d [glob -nocomplain -directory $_of_root -types d *] {
-        incr _of_n [llength [glob -nocomplain -directory $_of_d -types f *]]
-    }
-    if {$_of_n > 0} { set _of_available 1 }
-}
-tcltest::testConstraint original_files_available $_of_available
+# original_files/ is now always populated by the setup above.
+tcltest::testConstraint original_files_available 1
 
 proc run_crypto_utils {args} {
     global crypto_util
@@ -105,17 +128,17 @@ proc count_unique_enc_names {} {
     return [dict size $names]
 }
 
-test cu-dry-run "encrypt-originals dry-run lists all original files" -constraints original_files_available -body {
+test cu-dry-run "encrypt-originals dry-run lists all original files" -body {
     set n [count_original_files]
     set fixed "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
     lassign [run_crypto_utils --encrypt-originals --dry-run --salt $fixed] code output
-    list $code [string match "*$n ok, 0 failed*" $output] [string match "*rulesmo.ini*" $output]
+    list $code [string match "*$n ok, 0 failed*" $output] [string match "*sample.ini*" $output]
 } -result {0 1 1}
 
 # --------------------------------------------------------------------------
 # Test 3: dry-run does not write anything
 # --------------------------------------------------------------------------
-test cu-dry-run-no-write "dry-run writes no .enc files" -constraints original_files_available -body {
+test cu-dry-run-no-write "dry-run writes no .enc files" -body {
     set outdir [file join $test_tmpdir "momt_dryrun_out"]
     file delete -force $outdir
     file mkdir $outdir
@@ -129,7 +152,7 @@ test cu-dry-run-no-write "dry-run writes no .enc files" -constraints original_fi
 # --------------------------------------------------------------------------
 # Test 4: encrypt + verify round-trip of a produced file
 # --------------------------------------------------------------------------
-test cu-encrypt-verify "encrypt-originals to temp dir, decryptable output" -constraints original_files_available -body {
+test cu-encrypt-verify "encrypt-originals to temp dir, decryptable output" -body {
     set outdir [file join $test_tmpdir "momt_enc_out"]
     file delete -force $outdir
     set fixed "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
@@ -187,17 +210,20 @@ test cu-usage "usage text shown when no files and no mode" -body {
 # (regression: a buggy self-test native call corrupts the heap
 # and crashes every subsequent native call)
 # --------------------------------------------------------------------------
-test cu-decrypt-buffer-v2 "decrypt_buffer_v2 works after round-trip self-test" -constraints {salt_available original_files_available} -body {
+test cu-decrypt-buffer-v2 "decrypt_buffer_v2 works after round-trip self-test" -constraints salt_available -body {
     source $crypto_util
     # Operational salt: env > HKCU registry (scoped) > carrier > settings.cfg
     set salt ""
-    if {[llength [info procs ::Salt::resolve_from_cfg]]} {
+    if {[info exists ::env(INI2MAP_SALT)] && [string trim $::env(INI2MAP_SALT)] ne ""} {
+        set salt [string trim $::env(INI2MAP_SALT)]
+    }
+    if {$salt eq "" && [llength [info procs ::Salt::resolve_from_cfg]]} {
         set salt [::Salt::resolve_from_cfg [file join $script_dir "settings.cfg"]]
     }
     if {$salt eq ""} {
         catch {set salt [dict get [source [file join $script_dir "settings.cfg"]] v2_salt]}
     }
-    if {$salt eq ""} { error "no operational V2 salt available (registry/settings.cfg)" }
+    if {$salt eq ""} { error "no operational V2 salt available (env/registry/settings.cfg)" }
     set dec [decrypt_buffer_v2 [file join $script_dir "evamo.enc"] $salt]
     set fh [open [file join $script_dir "original_files" "Mental Omega" "evamo.ini"] r]
     fconfigure $fh -translation binary
