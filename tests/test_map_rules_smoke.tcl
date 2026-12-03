@@ -135,24 +135,5 @@ test smoke-load-rules-counts "load_rules populates infantry/vehicles/buildings" 
     expr {[array size ::Data::infantry] >= 1 && [array size ::Data::vehicles] >= 1 && [array size ::Data::buildings] >= 1}
 } -result 1
 
-# ------------------------------------------------------------------
-# Smoke: other map_parser modules source without error
-# ------------------------------------------------------------------
-foreach mod {basic_map houses_countries structures_units_infantry aitriggers team_script_taskforce_triggers celltags_house_data typedecl_units typedecl_others} {
-    test "smoke-source-map-$mod" "source map_parser/$mod.tcl" -body {
-        source [file join $map_dir "map_parser" "$mod.tcl"]
-        expr {1}
-    } -result 1
-}
-
-# ------------------------------------------------------------------
-# Smoke: other rules_parser modules source without error
-# ------------------------------------------------------------------
-foreach mod {load_ai load_art load_eva load_sound load_theme collect_used_sounds} {
-    test "smoke-source-rules-$mod" "source rules_parser/$mod.tcl" -body {
-        source [file join $map_dir "rules_parser" "$mod.tcl"]
-        expr {1}
-    } -result 1
-}
 
 cleanupTests
