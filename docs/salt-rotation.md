@@ -33,10 +33,18 @@ git push --force --tags
 
 ## 3. Rotate salts
 
-For every scope (momt, ra2mt, ra2yrmt):
+> **One salt value, three scope carriers.** There is a single 64-hex salt shared
+> across all three scopes (momt / ra2mt / ra2yrmt). `encrypt_originals_batch`
+> encrypts every file under `original_files/` with that one salt, and the app
+> resolves it per scope only for registry/carrier isolation. Do **not** generate
+> a different salt per scope — that would break decryption (the last run's salt
+> would win for all `.enc` files). "For every scope" below means: generate one
+> carrier per scope, all bound to the *same* salt value.
+
+For every scope (momt, ra2mt, ra2yrmt), using the **same** `INI2MAP_SALT`:
 
 ```bat
-set INI2MAP_SALT=<new 64-hex salt>
+set INI2MAP_SALT=<one 64-hex salt, shared by all scopes>
 tclsh crypto_utils.tcl --make-carrier --scope <scope> --carrier-out settings.local.cfg
 tclsh crypto_utils.tcl --encrypt-originals --force
 ```
