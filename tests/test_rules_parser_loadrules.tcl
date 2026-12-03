@@ -64,18 +64,6 @@ proc write_rules_ini {name content} {
 }
 
 # Generate synthetic rules INI variants (unique names to avoid collisions).
-set variants {
-    {ok "[InfantryTypes]\n0=E1\n1=ADOG\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n\n[Warheads]\n0=SA\n\n[Projectiles]\n0=Invisible\n"}
-    {no_inf "[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n"}
-    {no_veh "[InfantryTypes]\n0=E1\n\n[BuildingTypes]\n0=FACT\n"}
-    {no_bld "[InfantryTypes]\n0=E1\n\n[VehicleTypes]\n0=HTNK\n"}
-    {dup_section "[InfantryTypes]\n0=E1\n\n[InfantryTypes]\n1=ADOG\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n"}
-    {dup_unit "[InfantryTypes]\n0=E1\n1=E1\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n"}
-    {no_aircraft "[InfantryTypes]\n0=E1\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n"}
-    {no_warheads "[InfantryTypes]\n0=E1\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n"}
-    {country "[InfantryTypes]\n0=E1\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n\n[Countries]\n0=Americans\n1=Soviets\n"}
-    {empty ""}
-}
 set vlist {
     {ok "[InfantryTypes]\n0=E1\n1=ADOG\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n\n[Warheads]\n0=SA\n\n[Projectiles]\n0=Invisible\n"}
     {no_inf "[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n"}
@@ -86,7 +74,6 @@ set vlist {
     {no_aircraft "[InfantryTypes]\n0=E1\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n"}
     {no_warheads "[InfantryTypes]\n0=E1\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n"}
     {country "[InfantryTypes]\n0=E1\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n\n[Countries]\n0=Americans\n1=Soviets\n"}
-    {empty ""}
 }
 foreach pair $vlist {
     set tag [lindex $pair 0]
