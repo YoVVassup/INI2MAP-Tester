@@ -33,6 +33,20 @@ if {[info exists ::env(INI2MAP_SALT)] && [string trim $::env(INI2MAP_SALT)] ne "
 }
 tcltest::testConstraint salt_available $_salt_available
 
+# original_files/ availability: tests that read real game assets (evamo.enc,
+# original_files/...) only run when those gitignored assets are present.
+tcltest::testConstraint original_files_available 0
+set _of_available 0
+set _of_root [file join $script_dir "original_files"]
+if {[file isdirectory $_of_root]} {
+    set _of_n [llength [glob -nocomplain -directory $_of_root -types f *]]
+    foreach _of_d [glob -nocomplain -directory $_of_root -types d *] {
+        incr _of_n [llength [glob -nocomplain -directory $_of_d -types f *]]
+    }
+    if {$_of_n > 0} { set _of_available 1 }
+}
+tcltest::testConstraint original_files_available $_of_available
+
 proc run_crypto_utils {args} {
     global crypto_util
     set tclsh [info nameofexecutable]
@@ -91,7 +105,7 @@ proc count_unique_enc_names {} {
     return [dict size $names]
 }
 
-test cu-dry-run "encrypt-originals dry-run lists all original files" -body {
+test cu-dry-run "encrypt-originals dry-run lists all original files" -constraints original_files_available -body {
     set n [count_original_files]
     set fixed "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
     lassign [run_crypto_utils --encrypt-originals --dry-run --salt $fixed] code output
@@ -101,7 +115,7 @@ test cu-dry-run "encrypt-originals dry-run lists all original files" -body {
 # --------------------------------------------------------------------------
 # Test 3: dry-run does not write anything
 # --------------------------------------------------------------------------
-test cu-dry-run-no-write "dry-run writes no .enc files" -body {
+test cu-dry-run-no-write "dry-run writes no .enc files" -constraints original_files_available -body {
     set outdir [file join $test_tmpdir "momt_dryrun_out"]
     file delete -force $outdir
     file mkdir $outdir
@@ -115,7 +129,7 @@ test cu-dry-run-no-write "dry-run writes no .enc files" -body {
 # --------------------------------------------------------------------------
 # Test 4: encrypt + verify round-trip of a produced file
 # --------------------------------------------------------------------------
-test cu-encrypt-verify "encrypt-originals to temp dir, decryptable output" -body {
+test cu-encrypt-verify "encrypt-originals to temp dir, decryptable output" -constraints original_files_available -body {
     set outdir [file join $test_tmpdir "momt_enc_out"]
     file delete -force $outdir
     set fixed "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
@@ -173,7 +187,7 @@ test cu-usage "usage text shown when no files and no mode" -body {
 # (regression: a buggy self-test native call corrupts the heap
 # and crashes every subsequent native call)
 # --------------------------------------------------------------------------
-test cu-decrypt-buffer-v2 "decrypt_buffer_v2 works after round-trip self-test" -constraints salt_available -body {
+test cu-decrypt-buffer-v2 "decrypt_buffer_v2 works after round-trip self-test" -constraints {salt_available original_files_available} -body {
     source $crypto_util
     # Operational salt: env > HKCU registry (scoped) > carrier > settings.cfg
     set salt ""
@@ -258,7 +272,15 @@ test cu-check-salt-bad-hash "verify_dll_hash fails on a DLL hash mismatch" -body
 # Test 10: --check-salt aborts when no salt is available for the scope
 # --------------------------------------------------------------------------
 test cu-check-salt-missing-salt "check-salt aborts when no salt for scope" -body {
-    lassign [run_crypto_utils --check-salt --scope __nope__] code output
+    # Unset INI2MAP_SALT in this process so the subprocess cannot resolve a
+    # salt from env (mirroring a scope with no registry/carrier/settings entry).
+    set _had_env 0
+    if {[info exists ::env(INI2MAP_SALT)]} { set _had_env 1; set _saved_env $::env(INI2MAP_SALT); unset ::env(INI2MAP_SALT) }
+    try {
+        lassign [run_crypto_utils --check-salt --scope __nope__] code output
+    } finally {
+        if {$_had_env} { set ::env(INI2MAP_SALT) $_saved_env }
+    }
     list $code [string match "*PREFLIGHT FAILED*" $output]
 } -result {1 1}
 
