@@ -53,8 +53,10 @@ jobs:
       has-salt: ${{ steps.check.outputs.has-salt }}
     steps:
       - id: check
+        env:
+          INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
         run: |
-          if [ -n "${{ secrets.INI2MAP_SALT }}" ]; then
+          if [ -n "$INI2MAP_SALT" ]; then
             echo "has-salt=true" >> $GITHUB_OUTPUT
           else
             echo "has-salt=false" >> $GITHUB_OUTPUT

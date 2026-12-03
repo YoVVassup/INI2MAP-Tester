@@ -67,9 +67,6 @@ set _salt_available 0
 if {$_setup_salt ne ""} { set _salt_available 1 }
 tcltest::testConstraint salt_available $_salt_available
 
-# original_files/ is now always populated by the setup above.
-tcltest::testConstraint original_files_available 1
-
 proc run_crypto_utils {args} {
     global crypto_util
     set tclsh [info nameofexecutable]
