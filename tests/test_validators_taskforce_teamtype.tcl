@@ -1,8 +1,3 @@
-#----------------------------------------------------------------------------------------------------------
-# test_validators_taskforce_teamtype.tcl - Smoke tests for validators/taskforce_teamtype.tcl
-# Tests: validate_taskforces, validate_teamtypes (empty state, minimal definitions)
-#----------------------------------------------------------------------------------------------------------
-
 package require tcltest
 namespace import ::tcltest::*
 
@@ -21,11 +16,6 @@ proc reset_state {} {
     catch {array unset ::Data::rawmapdata}
     catch {array unset ::Data::countries}
     catch {array unset ::Data::allunits}
-    catch {array unset ::Data::bidx}
-    catch {array unset ::Data::waypoints}
-    catch {array unset ::Data::tfowner}
-    catch {array unset ::Data::utask}
-    catch {array unset ::Data::uscript}
     ::Logging::reset_counts
     set ::Data::maperr {}
     set ::Data::logproc ::Logging::logputs_impl
@@ -35,27 +25,18 @@ proc reset_state {} {
     set ::Data::countrycnt 0
 }
 
-# ------------------------------------------------------------------
-# Test 1: Empty state taskforces - no crash
-# ------------------------------------------------------------------
 test vtt-tf-empty "empty taskforces state does not crash" -body {
     reset_state
     ::Validators::validate_taskforces
     expr {1}
 } -result 1
 
-# ------------------------------------------------------------------
-# Test 2: Empty state teamtypes - no crash
-# ------------------------------------------------------------------
 test vtt-tt-empty "empty teamtypes state does not crash" -body {
     reset_state
     ::Validators::validate_teamtypes
     expr {1}
 } -result 1
 
-# ------------------------------------------------------------------
-# Test 3: Minimal taskforce - no crash
-# ------------------------------------------------------------------
 test vtt-tf-minimal "minimal taskforce does not crash" -body {
     reset_state
     set ::Data::taskforces(TF1) "Force One"
@@ -64,9 +45,6 @@ test vtt-tf-minimal "minimal taskforce does not crash" -body {
     expr {1}
 } -result 1
 
-# ------------------------------------------------------------------
-# Cleanup and run
-# ------------------------------------------------------------------
 reset_state
 set _failed $::tcltest::numTests(Failed)
 cleanupTests

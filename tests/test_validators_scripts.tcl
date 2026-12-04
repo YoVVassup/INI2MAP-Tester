@@ -1,8 +1,3 @@
-#----------------------------------------------------------------------------------------------------------
-# test_validators_scripts.tcl - Smoke tests for validators/scripts.tcl
-# Tests: validate_scripts (empty state, minimal script)
-#----------------------------------------------------------------------------------------------------------
-
 package require tcltest
 namespace import ::tcltest::*
 
@@ -25,26 +20,14 @@ proc reset_state {} {
     set ::Data::paranoid 0
     set ::Data::gamemode "ra2"
     set ::Data::countrycnt 0
-    catch {array unset ::Data::variables}
-    catch {array unset ::Data::bidx}
-    catch {array unset ::Data::waypoints}
-    catch {array unset ::Data::wpcoords}
-    catch {array unset ::Data::foundry}
-    catch {array unset ::Data::ianims}
 }
 
-# ------------------------------------------------------------------
-# Test 1: Empty state - no crash
-# ------------------------------------------------------------------
 test vs-empty "empty state does not crash" -body {
     reset_state
     ::Validators::validate_scripts
     expr {1}
 } -result 1
 
-# ------------------------------------------------------------------
-# Test 2: Single script with one command - no crash
-# ------------------------------------------------------------------
 test vs-one-script "single script with command does not crash" -body {
     reset_state
     set ::Data::scripts(S1) "MyScript"
@@ -53,9 +36,6 @@ test vs-one-script "single script with command does not crash" -body {
     expr {1}
 } -result 1
 
-# ------------------------------------------------------------------
-# Cleanup and run
-# ------------------------------------------------------------------
 reset_state
 set _failed $::tcltest::numTests(Failed)
 cleanupTests
