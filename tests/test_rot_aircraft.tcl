@@ -78,6 +78,6 @@ test ra-rot2 "ROT=2 is always OK" -body {
 } -result 1
 
 reset_state
+set _failed $::tcltest::numTests(Failed)
 cleanupTests
-
-if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }
+if {$_failed} { exit 1 }

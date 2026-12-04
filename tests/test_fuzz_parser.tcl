@@ -300,6 +300,6 @@ for {set i 0} {$i < 10} {incr i} {
         -body [list fz_run_mutant $i] -result 1
 }
 
+set _failed $::tcltest::numTests(Failed)
 cleanupTests
-
-if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }
+if {$_failed} { exit 1 }

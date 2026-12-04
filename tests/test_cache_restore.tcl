@@ -87,6 +87,6 @@ test cache-restore.10 "previously cached arrays still restored" -body {
     list [array_has ::Data::infantry E1] $::Data::countrycnt $::Data::rules_loaded
 } -result {1 5 1}
 
+set _failed $::tcltest::numTests(Failed)
 cleanupTests
-
-if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }
+if {$_failed} { exit 1 }

@@ -164,6 +164,6 @@ reload_ae "ares"
 set ::TagList::taglist_dir $::app_dir
 file delete -force $cfg_dir
 
+set _failed $::tcltest::numTests(Failed)
 cleanupTests
-
-if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }
+if {$_failed} { exit 1 }

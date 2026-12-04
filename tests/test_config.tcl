@@ -154,6 +154,6 @@ test cfg-ra2dir-relative "ra2dir default is relative" -body {
 # Cleanup and run
 # --------------------------------------------------------------------------
 reset_config
+set _failed $::tcltest::numTests(Failed)
 cleanupTests
-
-if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }
+if {$_failed} { exit 1 }

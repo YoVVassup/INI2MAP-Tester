@@ -152,5 +152,6 @@ test loadmap-multi "multiple sections parsed" -body {
     list [info exists ::Data::rawmapdata(A)] [info exists ::Data::rawmapdata(B)]
 } -result {1 1}
 
+set _failed $::tcltest::numTests(Failed)
 cleanupTests
-if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }
+if {$_failed} { exit 1 }

@@ -142,6 +142,6 @@ test section-owner-write-mode "validate_all 0 writes unknown tags to tags-ext.cf
 
 file delete -force $tmp_dir
 
+set _failed $::tcltest::numTests(Failed)
 cleanupTests
-
-if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }
+if {$_failed} { exit 1 }

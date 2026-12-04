@@ -90,6 +90,6 @@ reset_state
 # --------------------------------------------------------------------------
 # Run all tests
 # --------------------------------------------------------------------------
+set _failed $::tcltest::numTests(Failed)
 cleanupTests
-
-if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }
+if {$_failed} { exit 1 }

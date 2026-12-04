@@ -36,5 +36,6 @@ test golden-checks-match "full check output matches golden snapshot" -body {
     expr {1}
 } -result 1
 
+set _failed $::tcltest::numTests(Failed)
 cleanupTests
-if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }
+if {$_failed} { exit 1 }

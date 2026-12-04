@@ -323,6 +323,6 @@ test salt-resolve-from-cfg "resolve_from_cfg applies scope from cfg" -body {
 # Cleanup and run
 # --------------------------------------------------------------------------
 cleanup_salt_state
+set _failed $::tcltest::numTests(Failed)
 cleanupTests
-
-if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }
+if {$_failed} { exit 1 }
