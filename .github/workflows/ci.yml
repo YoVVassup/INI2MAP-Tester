@@ -43,6 +43,12 @@ jobs:
         shell: pwsh
         run: ./tools/sync_vfs.ps1
 
+      - name: Verify tag_reference whitelist is up to date
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File third_party/tag_reference/generate_tags.ps1
+          git diff --exit-code -- 'tags-*.cfg' 'tags-ext.cfg'
+
       - name: test_crypto_utils_cli.tcl
         shell: pwsh
         env:
