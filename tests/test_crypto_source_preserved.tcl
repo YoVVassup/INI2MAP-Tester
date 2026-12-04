@@ -80,3 +80,5 @@ test crypto-decrypt-missing-source-is-not-recreated "a missing source file produ
 file delete -force $test_dir
 
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

@@ -137,3 +137,4 @@ test smoke-load-rules-counts "load_rules populates infantry/vehicles/buildings" 
 
 
 cleanupTests
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

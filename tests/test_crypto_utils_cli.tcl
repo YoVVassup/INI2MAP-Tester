@@ -295,3 +295,5 @@ test cu-check-salt-missing-salt "check-salt aborts when no salt for scope" -body
 # Cleanup and run
 # --------------------------------------------------------------------------
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

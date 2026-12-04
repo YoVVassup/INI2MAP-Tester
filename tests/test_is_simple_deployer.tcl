@@ -64,3 +64,5 @@ test isd-ground-unit "Ground unit with IsSimpleDeployer OK" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

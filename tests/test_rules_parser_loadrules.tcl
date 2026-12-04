@@ -187,3 +187,4 @@ test rules-allunits "allunits contains infantry and vehicles" -body {
 } -result 1
 
 cleanupTests
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

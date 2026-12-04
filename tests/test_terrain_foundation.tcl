@@ -60,3 +60,5 @@ test tf-no-foundation "Terrain without foundation entry no error" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

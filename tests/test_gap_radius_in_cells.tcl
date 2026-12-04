@@ -60,3 +60,5 @@ test gr-skip "GapRadiusInCells in ares skipped" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

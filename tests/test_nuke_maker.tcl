@@ -76,3 +76,5 @@ test nm-shrapnel-subweapon "NukeMaker as sub-weapon warns in YR" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

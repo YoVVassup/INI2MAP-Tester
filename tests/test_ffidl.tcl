@@ -59,3 +59,5 @@ test ffidl-4.1 "callout GetCurrentProcessId works" -body {
 } -result 1
 
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

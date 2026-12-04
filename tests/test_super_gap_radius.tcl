@@ -59,3 +59,5 @@ test sgr-ares-skip "SuperGapRadiusInCells=150 no warn in Ares" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

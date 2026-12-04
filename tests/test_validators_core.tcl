@@ -451,3 +451,5 @@ test country-index-no-data "no country data means invalid" -body {
 # --------------------------------------------------------------------------
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

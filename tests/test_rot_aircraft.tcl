@@ -79,3 +79,5 @@ test ra-rot2 "ROT=2 is always OK" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

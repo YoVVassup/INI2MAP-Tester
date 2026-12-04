@@ -216,3 +216,5 @@ test get-cached-nonexistent "get property for nonexistent section" -body {
 # Run all tests
 # --------------------------------------------------------------------------
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

@@ -62,3 +62,5 @@ test ig-bunker "IsGattling=yes + Bunker=yes on building warns" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

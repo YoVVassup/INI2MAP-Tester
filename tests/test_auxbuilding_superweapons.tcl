@@ -81,3 +81,5 @@ test asw-none "No AuxBuilding is OK" -body {
 # --------------------------------------------------------------------------
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

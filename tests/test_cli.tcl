@@ -395,3 +395,5 @@ test cli-help-short "show_help_short outputs usage" -body {
 # --------------------------------------------------------------------------
 reset_cli
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

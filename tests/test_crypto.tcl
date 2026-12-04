@@ -131,3 +131,5 @@ test hash-length "hash is 64 chars" -body {
 # Run all tests
 # --------------------------------------------------------------------------
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

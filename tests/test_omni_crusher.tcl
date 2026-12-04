@@ -70,3 +70,5 @@ test oc-ra2-mode "OmniCrusher in RA2 is ignored" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

@@ -59,3 +59,5 @@ test sl-vanilla-over-10 "Sight>10 warns in vanilla RA2" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

@@ -88,3 +88,5 @@ test cache-restore.10 "previously cached arrays still restored" -body {
 } -result {1 5 1}
 
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

@@ -76,3 +76,5 @@ test rw-normal "Normal range weapon is OK" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

@@ -60,3 +60,5 @@ test gr-phobos "GuardRange > 16 in phobos skipped" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

@@ -70,3 +70,5 @@ test inviso-phobos "Inviso=yes in Phobos - no warn" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

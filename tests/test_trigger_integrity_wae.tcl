@@ -317,3 +317,5 @@ test tiw-c2-object-linked "object event linked from another trigger is silent" -
 # --------------------------------------------------------------------------
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

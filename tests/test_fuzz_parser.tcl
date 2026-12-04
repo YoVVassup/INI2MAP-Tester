@@ -301,3 +301,5 @@ for {set i 0} {$i < 10} {incr i} {
 }
 
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

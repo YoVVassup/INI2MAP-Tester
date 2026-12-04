@@ -76,3 +76,5 @@ test imc-no-mc-warhead "InfiniteMindControl=yes but warhead lacks MindControl" -
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

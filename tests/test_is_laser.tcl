@@ -70,3 +70,5 @@ test il-primary-laser "Laser weapon in primary slot OK" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

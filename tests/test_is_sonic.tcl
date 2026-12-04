@@ -62,3 +62,5 @@ test ison-yr-range8 "IsSonic=yes range > 8 warns about limit" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

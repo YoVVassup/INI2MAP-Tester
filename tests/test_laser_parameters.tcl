@@ -74,3 +74,5 @@ test lp-non-laser-primary "Laser secondary but non-laser primary notices" -body 
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

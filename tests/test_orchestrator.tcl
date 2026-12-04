@@ -226,3 +226,5 @@ test orch-mapcheck-full "mapcheck full flow with mocks" -body {
 # --------------------------------------------------------------------------
 reset_orch
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

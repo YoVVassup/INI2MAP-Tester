@@ -191,3 +191,5 @@ test log-save-baseline "save_baseline writes file" -body {
 # --------------------------------------------------------------------------
 reset_logging
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

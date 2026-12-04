@@ -199,3 +199,4 @@ test fuzz-rules-random "load_rules survives random INI content" -body {
 } -result 1
 
 cleanupTests
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }

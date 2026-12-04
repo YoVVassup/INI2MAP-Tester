@@ -61,3 +61,5 @@ test spy-phobos-skip "SpySat skipped in Phobos" -body {
 
 reset_state
 cleanupTests
+
+if {[info exists ::tcltest::numTests(Failed)] && $::tcltest::numTests(Failed) > 0} { exit 1 }
