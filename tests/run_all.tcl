@@ -8,7 +8,14 @@
 #     -v             show output of every test file (default: only failures)
 #     -k <substring> run only files whose name contains <substring>
 #
-# Exit code: 0 = all tests passed, 1 = at least one failure.
+# Asset guard: the game data tests validate is read-only for the suite. The real
+# INI sources under original_files/ and the *.enc assets in the project root may
+# be re-encrypted by hand, but never by a test: a fixture written there silently
+# changes what every later run sees and the damage stays in the working tree.
+# The guard snapshots both locations before the first test file runs and fails
+# the suite when anything was created, modified or deleted.
+#
+# Exit code: 0 = all tests passed, 1 = at least one failure (or an asset change).
 #----------------------------------------------------------------------------------------------------------
 
 set script_dir [file dirname [file normalize [info script]]]
@@ -29,6 +36,82 @@ for {set i 0} {$i < [llength $argv]} {incr i} {
         exit 2
     }
 }
+
+#----------------------------------------------------------------------------------------------------------
+# Asset guard - see the header comment
+#----------------------------------------------------------------------------------------------------------
+# Content signature: size plus CRC32 (zlib is part of the bundled tclkit and is
+# fast enough to hash every watched file). Falls back to size+mtime without it.
+set asset_guard_zlib [expr {![catch {package require zlib}]}]
+
+proc asset_guard_signature {path} {
+    global asset_guard_zlib
+    if {[catch {
+        set fh [open $path rb]
+        fconfigure $fh -translation binary
+        set data [read $fh]
+        close $fh
+    } err]} {
+        return "unreadable"
+    }
+    if {$asset_guard_zlib} {
+        return "[string length $data]:[zlib crc32 $data]"
+    }
+    return "[string length $data]:[file mtime $path]"
+}
+
+proc asset_guard_relpath {path root_dir} {
+    set root [string map {\\ /} [file normalize $root_dir]]
+    set full [string map {\\ /} [file normalize $path]]
+    set prefix "$root/"
+    if {[string first $prefix $full] == 0} {
+        return [string range $full [string length $prefix] end]
+    }
+    return $full
+}
+
+# Snapshot: every file under original_files/ (any depth) and *.enc in the root.
+proc asset_guard_snapshot {root_dir} {
+    set snap [dict create]
+    set stack [list [file join $root_dir "original_files"]]
+    while {[llength $stack] > 0} {
+        set dir [lindex $stack end]
+        set stack [lrange $stack 0 end-1]
+        if {![file isdirectory $dir]} { continue }
+        foreach entry [glob -nocomplain -directory $dir -types {f d} *] {
+            if {[file isdirectory $entry]} {
+                lappend stack $entry
+            } else {
+                dict set snap [asset_guard_relpath $entry $root_dir] \
+                    [asset_guard_signature $entry]
+            }
+        }
+    }
+    foreach enc [glob -nocomplain -directory $root_dir -types f *.enc] {
+        dict set snap [asset_guard_relpath $enc $root_dir] \
+            [asset_guard_signature $enc]
+    }
+    return $snap
+}
+
+proc asset_guard_diff {before after} {
+    set problems {}
+    foreach key [lsort [dict keys $before]] {
+        if {![dict exists $after $key]} {
+            lappend problems "deleted:  $key"
+        } elseif {[dict get $after $key] ne [dict get $before $key]} {
+            lappend problems "modified: $key"
+        }
+    }
+    foreach key [lsort [dict keys $after]] {
+        if {![dict exists $before $key]} {
+            lappend problems "created:  $key"
+        }
+    }
+    return $problems
+}
+
+set assets_before [asset_guard_snapshot $root_dir]
 
 set files [lsort [glob -nocomplain [file join $script_dir "test_*.tcl"]]]
 if {$filter ne ""} {
@@ -54,6 +137,9 @@ set files_bad 0
 set files_plain 0
 set start_ms [clock milliseconds]
 set failures {}
+# Standalone script tests may report that a check did not run at all (hidden
+# without -v); collect those lines so the summary always shows them.
+set notices {}
 
 foreach f $files {
     set name [file tail $f]
@@ -70,6 +156,14 @@ foreach f $files {
 
     # Standalone script tests (no tcltest summary) must not report error markers
     set suspicious [regexp {(^|\n)[^\n]*(FAILED|ERROR:|LOAD ERROR|PACKAGE ERROR)} $output]
+    foreach line [split $output \n] {
+        if {[regexp {(NOTHING VERIFIED|NOTE: skipped )} $line]} {
+            set text [string trim $line]
+            regsub {^=== } $text "" text
+            regsub { ===$} $text "" text
+            lappend notices "$name: $text"
+        }
+    }
     if {$verbose || $exit_code != 0 || $suspicious} {
         puts "----- $name -----"
         puts $output
@@ -117,6 +211,10 @@ if {[file isdirectory $tmp_dir]} {
     }
 }
 
+# Compare the game data against the snapshot taken before the first test file.
+set asset_problems [asset_guard_diff $assets_before \
+    [asset_guard_snapshot $root_dir]]
+
 puts ""
 puts "=============================================="
 puts [format "  Files:  %d ok, %d failed  (%d total)" $files_ok $files_bad [llength $files]]
@@ -126,11 +224,23 @@ if {$files_plain > 0} {
 puts [format "  Tests:  %d total, %d passed, %d skipped, %d failed" \
     $total_tests $total_passed $total_skipped $total_failed]
 puts [format "  Time:   %.1f s" [expr {$elapsed / 1000.0}]]
+if {[llength $notices] > 0} {
+    puts "----------------------------------------------"
+    puts "  NOTICES (checks that did not run):"
+    foreach msg $notices { puts "    - $msg" }
+}
 if {[llength $failures] > 0} {
     puts "----------------------------------------------"
     puts "  FAILED:"
     foreach msg $failures { puts "    - $msg" }
 }
+if {[llength $asset_problems] > 0} {
+    puts "----------------------------------------------"
+    puts "  ASSET GUARD FAILED: the tests touched game data"
+    puts "  original_files/ and *.enc in the project root are read-only for tests;"
+    puts "  write fixtures to tests/_tmp instead. Changes found:"
+    foreach msg $asset_problems { puts "    - $msg" }
+}
 puts "=============================================="
 
-exit [expr {$files_bad > 0 ? 1 : 0}]
+exit [expr {($files_bad > 0 || [llength $asset_problems] > 0) ? 1 : 0}]

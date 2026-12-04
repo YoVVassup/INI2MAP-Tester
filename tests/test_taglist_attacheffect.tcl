@@ -30,7 +30,9 @@ source [file join $map_dir "taglist" "taglist.tcl"]
 
 # Whitelists from a scratch dir: the project's tags-ext.cfg is filled by real
 # validation runs, which would make "unknown tag" cases depend on history.
-set cfg_dir [file join $map_dir "test_taglist_ae_tmp_cfg"]
+set tmp_root [file join $map_dir "tests" "_tmp"]
+file mkdir $tmp_root
+set cfg_dir [file join $tmp_root "taglist_ae_cfg"]
 file delete -force $cfg_dir
 file mkdir $cfg_dir
 foreach cfg {tags-ra2.cfg tags-yr.cfg tags-ares.cfg tags-phobos.cfg} {

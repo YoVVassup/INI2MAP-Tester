@@ -251,6 +251,7 @@ if {[llength $argv] > 0} {
     set files {}
     set encrypt_originals 0
     set out_dir ""
+    set src_dir_arg ""
     set force 0
     set dry_run 0
     set make_carrier 0
@@ -277,6 +278,14 @@ if {[llength $argv] > 0} {
                     exit 1
                 }
                 set out_dir [lindex $argv $i]
+            }
+            "--src" {
+                incr i
+                if {$i >= $argc} {
+                    puts "ERROR: --src requires a directory argument"
+                    exit 1
+                }
+                set src_dir_arg [lindex $argv $i]
             }
             "--encrypt-originals" {
                 set encrypt_originals 1
@@ -419,7 +428,11 @@ if {[llength $argv] > 0} {
             exit 1
         }
         if {$out_dir eq ""} { set out_dir $script_dir }
-        set src_dir [file join $script_dir "original_files"]
+        if {$src_dir_arg ne ""} {
+            set src_dir [file normalize $src_dir_arg]
+        } else {
+            set src_dir [file join $script_dir "original_files"]
+        }
         puts "Source: $src_dir"
         puts "Output: $out_dir"
         puts ""
@@ -434,6 +447,7 @@ if {[llength $argv] > 0} {
         puts "Options: --salt <hex>             Use v2 encryption"
         puts "         --encrypt-originals      Encrypt original_files/* to .enc in the project root"
         puts "         --out <dir>              Output directory for --encrypt-originals (default: project root)"
+        puts "         --src <dir>              Source directory (default: ./original_files)"
         puts "         --force                  Encrypt even on DLL hash mismatch"
         puts "         --dry-run                Show target paths without encrypting"
         puts "         --make-carrier           Write an obfuscated settings.local.cfg salt carrier"

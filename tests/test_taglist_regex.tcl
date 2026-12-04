@@ -18,7 +18,9 @@ source [file join $map_dir "taglist" "taglist.tcl"]
 # Load the whitelists from a scratch dir: the project's tags-ext.cfg is filled
 # by real validation runs, which would make the "unknown tag" cases below pass
 # (or fail) depending on what was validated before the suite.
-set cfg_dir [file join $map_dir "test_taglist_tmp_cfg"]
+set tmp_root [file join $map_dir "tests" "_tmp"]
+file mkdir $tmp_root
+set cfg_dir [file join $tmp_root "taglist_regex_cfg"]
 file delete -force $cfg_dir
 file mkdir $cfg_dir
 foreach cfg {tags-ra2.cfg tags-yr.cfg tags-ares.cfg tags-phobos.cfg} {
@@ -106,7 +108,7 @@ test taglist-ra2-is-strict "ra2 mode accepts only RA2 tags" -body {
 } -result {1 3}
 
 # --- config parsing in isolation ---------------------------------------------
-set tmp_dir [file join $map_dir "test_taglist_tmp"]
+set tmp_dir [file join $tmp_root "taglist_regex_parse"]
 file delete -force $tmp_dir
 file mkdir $tmp_dir
 

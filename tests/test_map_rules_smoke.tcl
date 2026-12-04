@@ -72,37 +72,47 @@ if {![file exists $_test_map]} {
     }
 }
 
-# Ensure rulesmo.enc exists: generate a synthetic one if missing (no overwrite of real files).
+# Prefer the real rulesmo.enc. When it is absent (CI, or a checkout without the
+# game assets) build an isolated synthetic rules file in tests/_tmp. Never write
+# to original_files/ or the project root: --encrypt-originals would then
+# overwrite the real, gitignored game assets with test fixtures.
 set _rules_enc [file join $map_dir "rulesmo.enc"]
-set _rules_ini [file join $map_dir "original_files" "Mental Omega" "rulesmo.ini"]
 if {![file exists $_rules_enc] && $_crypto_ok} {
-    file mkdir [file join $map_dir "original_files" "Mental Omega"]
-    if {![file exists $_rules_ini]} {
-        set fh [open $_rules_ini w]
-        puts $fh "\[InfantryTypes\]"
-        puts $fh "0=E1"
-        puts $fh "1=ADOG"
-        puts $fh ""
-        puts $fh "\[VehicleTypes\]"
-        puts $fh "0=HTNK"
-        puts $fh "1=MTNK"
-        puts $fh ""
-        puts $fh "\[BuildingTypes\]"
-        puts $fh "0=FACT"
-        puts $fh "1=POWR"
-        puts $fh ""
-        puts $fh "\[Warheads\]"
-        puts $fh "0=SA"
-        puts $fh ""
-        puts $fh "\[Projectiles\]"
-        puts $fh "0=Invisible"
-        puts $fh ""
-        puts $fh "\[General\]"
-        puts $fh "Name=Synthetic"
-        close $fh
+    set _tmpdir [file join $map_dir "tests" "_tmp"]
+    file mkdir $_tmpdir
+    set _rules_ini [file join $_tmpdir "synthetic_smoke_rules.ini"]
+    set fh [open $_rules_ini w]
+    puts $fh "\[InfantryTypes\]"
+    puts $fh "0=E1"
+    puts $fh "1=ADOG"
+    puts $fh ""
+    puts $fh "\[VehicleTypes\]"
+    puts $fh "0=HTNK"
+    puts $fh "1=MTNK"
+    puts $fh ""
+    puts $fh "\[BuildingTypes\]"
+    puts $fh "0=FACT"
+    puts $fh "1=POWR"
+    puts $fh ""
+    puts $fh "\[Warheads\]"
+    puts $fh "0=SA"
+    puts $fh ""
+    puts $fh "\[Projectiles\]"
+    puts $fh "0=Invisible"
+    puts $fh ""
+    puts $fh "\[General\]"
+    puts $fh "Name=Synthetic"
+    close $fh
+    set _rules_enc [file join $_tmpdir "synthetic_smoke_rules.enc"]
+    set _dll_hash [::Crypto::get_dll_hash]
+    set _salt_bin [binary format H* $::Crypto::v2_salt]
+    set _rc [::Crypto::dll_encrypt_ini_with_salt $_rules_ini $_rules_enc $_dll_hash $_salt_bin [string length $_salt_bin]]
+    if {$_rc != 0} {
+        # No fallback to the real asset: it is absent here, and the rules tests
+        # must report the fixture failure instead of a missing-asset message.
+        puts "ERROR: cannot build synthetic rules fixture (code $_rc)"
+        set _rules_enc ""
     }
-    set _tclsh [info nameofexecutable]
-    catch { exec $_tclsh [file join $map_dir "crypto_utils.tcl"] --encrypt-originals --salt $::Crypto::v2_salt 2>@1 }
 }
 
 # ------------------------------------------------------------------
@@ -122,7 +132,9 @@ test smoke-load-map-sections "rawmapdata has sections" -body {
 # Smoke: load_rules on rulesmo.enc
 # ------------------------------------------------------------------
 test smoke-load-rules "load_rules on rulesmo.enc does not crash" -body {
-    if {![file exists $_rules_enc]} { error "SKIP: no rulesmo.enc" }
+    if {$_rules_enc eq "" || ![file exists $_rules_enc]} {
+        error "no usable rules fixture (crypto init or encryption failed)"
+    }
     foreach arr {infantry vehicles aircraft buildings warheads projectiles countries} {
         catch {array unset ::Data::$arr}
     }
@@ -131,7 +143,9 @@ test smoke-load-rules "load_rules on rulesmo.enc does not crash" -body {
 } -result 1
 
 test smoke-load-rules-counts "load_rules populates infantry/vehicles/buildings" -body {
-    if {![file exists $_rules_enc]} { error "SKIP: no rulesmo.enc" }
+    if {$_rules_enc eq "" || ![file exists $_rules_enc]} {
+        error "no usable rules fixture (crypto init or encryption failed)"
+    }
     expr {[array size ::Data::infantry] >= 1 && [array size ::Data::vehicles] >= 1 && [array size ::Data::buildings] >= 1}
 } -result 1
 

@@ -125,17 +125,21 @@ test fuzz-map-malformed "load_map_file survives malformed patterns" -body {
 # ------------------------------------------------------------------
 # Fuzz: load_rules with corrupted .enc bytes
 # ------------------------------------------------------------------
+proc encrypt_fixture {ini enc} {
+    set dll_hash [::Crypto::get_dll_hash]
+    set salt_bin [binary format H* $::Crypto::v2_salt]
+    set rc [::Crypto::dll_encrypt_ini_with_salt $ini $enc $dll_hash $salt_bin [string length $salt_bin]]
+    if {$rc != 0} { error "cannot encrypt fixture $ini (code $rc)" }
+    return $enc
+}
+
 test fuzz-rules-corrupt "load_rules survives corrupted .enc bytes" -body {
-    # Build one valid enc first.
-    set dir [file join $map_dir "original_files" "Mental Omega"]
-    file mkdir $dir
-    set ini [file join $dir "fuzz_rules.ini"]
+    # Build one valid enc in tests/_tmp (never in original_files/ or the root).
+    set ini [file join $tmpdir "fuzz_rules.ini"]
     set fh [open $ini w]; fconfigure $fh -translation binary
     puts -nonewline $fh "\[InfantryTypes\]\n0=E1\n\n\[VehicleTypes\]\n0=HTNK\n\n\[BuildingTypes\]\n0=FACT\n"
     close $fh
-    set _tclsh [info nameofexecutable]
-    catch { exec $_tclsh [file join $map_dir "crypto_utils.tcl"] --encrypt-originals --salt $::Crypto::v2_salt 2>@1 }
-    set enc [file join $map_dir "fuzz_rules.enc"]
+    set enc [encrypt_fixture $ini [file join $tmpdir "fuzz_rules.enc"]]
     if {![file exists $enc]} { return 1 }
     # Fuzz: flip random bytes in copies.
     set fh [open $enc rb]
@@ -168,9 +172,7 @@ test fuzz-rules-corrupt "load_rules survives corrupted .enc bytes" -body {
 # Fuzz: load_rules with random INI content (encrypted)
 # ------------------------------------------------------------------
 test fuzz-rules-random "load_rules survives random INI content" -body {
-    set dir [file join $map_dir "original_files" "Mental Omega"]
-    file mkdir $dir
-    set _tclsh [info nameofexecutable]
+    set dir $tmpdir
     for {set i 0} {$i < 20} {incr i} {
         # Build random-ish INI content.
         set content ""
@@ -188,10 +190,10 @@ test fuzz-rules-random "load_rules survives random INI content" -body {
         }
         set ini [file join $dir "fuzz_r_$i.ini"]
         write_file $ini $content
+        encrypt_fixture $ini [file join $dir "fuzz_r_$i.enc"]
     }
-    catch { exec $_tclsh [file join $map_dir "crypto_utils.tcl"] --encrypt-originals --salt $::Crypto::v2_salt 2>@1 }
     for {set i 0} {$i < 20} {incr i} {
-        set enc [file join $map_dir "fuzz_r_$i.enc"]
+        set enc [file join $dir "fuzz_r_$i.enc"]
         if {![file exists $enc]} continue
         catch {::Rules::load_rules $enc}
     }

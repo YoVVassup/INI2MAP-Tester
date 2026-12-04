@@ -49,6 +49,14 @@ tclsh crypto_utils.tcl --make-carrier --scope <scope> --carrier-out settings.loc
 tclsh crypto_utils.tcl --encrypt-originals --force
 ```
 
+`--encrypt-originals` reads `original_files/` and writes the `.enc` files to the
+project root. `--src <dir>` selects a different source tree (default
+`./original_files/`), and `--out <dir>` writes the output elsewhere:
+
+```bat
+tclsh crypto_utils.tcl --encrypt-originals --src <dir> --out <dir> --force
+```
+
 Distribute the new `settings.local.cfg` carriers to users; old `.enc` files must
 be re-encrypted and re-shipped.
 

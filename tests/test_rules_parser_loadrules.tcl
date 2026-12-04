@@ -49,13 +49,11 @@ if {$::Crypto::v2_salt eq ""} {
 set ::Data::logproc ::Logging::logputs_impl
 
 # ------------------------------------------------------------------
-# Helper: write a rules INI file under original_files/Mental Omega/
+# Helper: write a rules INI fixture under tests/_tmp (never original_files/)
 # ------------------------------------------------------------------
 proc write_rules_ini {name content} {
-    global map_dir
-    set dir [file join $map_dir "original_files" "Mental Omega"]
-    file mkdir $dir
-    set path [file join $dir $name]
+    global tmpdir
+    set path [file join $tmpdir $name]
     set fh [open $path w]
     fconfigure $fh -translation binary
     puts -nonewline $fh $content
@@ -74,20 +72,25 @@ set vlist {
     {no_aircraft "[InfantryTypes]\n0=E1\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n"}
     {country "[InfantryTypes]\n0=E1\n\n[VehicleTypes]\n0=HTNK\n\n[BuildingTypes]\n0=FACT\n\n[Countries]\n0=Americans\n1=Soviets\n"}
 }
+# Encrypt each fixture in-process into tests/_tmp. Using --encrypt-originals
+# here would re-encrypt the whole original_files/ tree into the project root and
+# overwrite the real, gitignored game assets.
+set _dll_hash [::Crypto::get_dll_hash]
+set _salt_bin [binary format H* $::Crypto::v2_salt]
+set _salt_len [string length $_salt_bin]
 foreach pair $vlist {
     set tag [lindex $pair 0]
     set content [lindex $pair 1]
-    write_rules_ini "t_rules_${tag}.ini" $content
+    set ini [write_rules_ini "t_rules_${tag}.ini" $content]
+    set enc [file join $tmpdir "t_rules_${tag}.enc"]
+    set rc [::Crypto::dll_encrypt_ini_with_salt $ini $enc $_dll_hash $_salt_bin $_salt_len]
+    if {$rc != 0} { error "cannot encrypt fixture $ini (code $rc)" }
 }
-
-# Encrypt all at once.
-set _tclsh [info nameofexecutable]
-catch { exec $_tclsh [file join $map_dir "crypto_utils.tcl"] --encrypt-originals --salt $::Crypto::v2_salt 2>@1 }
 
 # Helper to get enc path.
 proc rules_enc {tag} {
-    global map_dir
-    return [file join $map_dir "t_rules_${tag}.enc"]
+    global tmpdir
+    return [file join $tmpdir "t_rules_${tag}.enc"]
 }
 
 # ------------------------------------------------------------------

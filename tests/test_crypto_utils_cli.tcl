@@ -13,10 +13,9 @@ file mkdir $test_tmpdir
 set crypto_util [file join $script_dir "crypto_utils.tcl"]
 
 # --------------------------------------------------------------------------
-# Synthetic fixture setup: generate the gitignored game assets (original_files/
-# and evamo.enc) on demand so the test suite runs in CI without committing
-# copyrighted assets. Files are only created when missing; existing real assets
-# are never overwritten.
+# Synthetic fixture tree: a miniature stand-in for the gitignored game assets,
+# created fresh under tests/_tmp so the CLI tests run in CI without copyrighted
+# files. The real original_files/ and the project-root *.enc are only ever read.
 # --------------------------------------------------------------------------
 proc _resolve_operational_salt {} {
     global script_dir
@@ -39,33 +38,30 @@ proc _resolve_operational_salt {} {
     return $s
 }
 
-# Ensure original_files/Mental Omega/ exists with a couple of tiny inputs.
-set _fix_root [file join $script_dir "original_files"]
-set _fix_dir [file join $_fix_root "Mental Omega"]
-file mkdir $_fix_dir
-foreach {_fix_name _fix_body} {sample.ini "sample fixture data" evamo.ini "evamo fixture data"} {
-    set _fix_path [file join $_fix_dir $_fix_name]
-    if {![file exists $_fix_path]} {
-        set _fh [open $_fix_path w]
-        fconfigure $_fh -translation binary
-        puts -nonewline $_fh $_fix_body
-        close $_fh
-    }
+# Isolated fixture tree for --encrypt-originals. Everything stays under
+# tests/_tmp: the real original_files/ and the project-root *.enc files must
+# never be written by tests, or fixtures overwrite real game data.
+set ::fixture_root [file join $test_tmpdir "original_assets"]
+file delete -force $::fixture_root
+# audio_ra2.idx exists in two variants like the real asset tree: the batch writes
+# output by basename, so it yields fewer .enc files than inputs.
+foreach {_fix_rel _fix_body} {
+    "Mental Omega/sample.ini"    "sample fixture data"
+    "Mental Omega/evamo.ini"     "evamo fixture data"
+    "Mental Omega/audio_ra2.idx" "audio index fixture (mental omega)"
+    "Red Alert 2/audio_ra2.idx"  "audio index fixture (red alert 2)"
+} {
+    set _fix_path [file join $::fixture_root $_fix_rel]
+    file mkdir [file dirname $_fix_path]
+    set _fh [open $_fix_path w]
+    fconfigure $_fh -translation binary
+    puts -nonewline $_fh $_fix_body
+    close $_fh
 }
 
-# Generate evamo.enc (encrypted with the operational salt) if it is missing,
-# so --check-salt smoke decrypt and cu-decrypt-buffer-v2 have a real target.
+# Salt availability constraint (only --check-salt needs the operational salt).
 set _setup_salt [_resolve_operational_salt]
-if {![file exists [file join $script_dir "evamo.enc"]] && $_setup_salt ne ""} {
-    set _tclsh [info nameofexecutable]
-    catch { exec $_tclsh [file join $script_dir "crypto_utils.tcl"] --encrypt-originals --salt $_setup_salt 2>@1 }
-}
-
-# Salt availability constraint.
-tcltest::testConstraint salt_available 0
-set _salt_available 0
-if {$_setup_salt ne ""} { set _salt_available 1 }
-tcltest::testConstraint salt_available $_salt_available
+tcltest::testConstraint salt_available [expr {$_setup_salt ne ""}]
 
 proc run_crypto_utils {args} {
     global crypto_util
@@ -101,7 +97,7 @@ test cu-roundtrip "no args runs round-trip self-test" -body {
 # (original_files/<variant>/*.ini + *.idx - counted recursively)
 # --------------------------------------------------------------------------
 proc count_original_files {} {
-    set root [file join $::script_dir "original_files"]
+    set root $::fixture_root
     set n [llength [glob -nocomplain -directory $root -types f *]]
     foreach d [glob -nocomplain -directory $root -types d *] {
         incr n [llength [glob -nocomplain -directory $d -types f *]]
@@ -112,7 +108,7 @@ proc count_original_files {} {
 # Distinct output names: shared files (audio_*.idx) collide on their basename
 # and overwrite each other, so the written .enc count is lower than the input count.
 proc count_unique_enc_names {} {
-    set root [file join $::script_dir "original_files"]
+    set root $::fixture_root
     set names {}
     foreach f [glob -nocomplain -directory $root -types f *] {
         dict set names [file rootname [file tail $f]] 1
@@ -128,7 +124,7 @@ proc count_unique_enc_names {} {
 test cu-dry-run "encrypt-originals dry-run lists all original files" -body {
     set n [count_original_files]
     set fixed "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
-    lassign [run_crypto_utils --encrypt-originals --dry-run --salt $fixed] code output
+    lassign [run_crypto_utils --encrypt-originals --dry-run --salt $fixed --src $::fixture_root] code output
     list $code [string match "*$n ok, 0 failed*" $output] [string match "*sample.ini*" $output]
 } -result {0 1 1}
 
@@ -140,7 +136,7 @@ test cu-dry-run-no-write "dry-run writes no .enc files" -body {
     file delete -force $outdir
     file mkdir $outdir
     set fixed "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
-    lassign [run_crypto_utils --encrypt-originals --dry-run --salt $fixed --out $outdir] code output
+    lassign [run_crypto_utils --encrypt-originals --dry-run --salt $fixed --out $outdir --src $::fixture_root] code output
     set written [llength [glob -nocomplain -directory $outdir *]]
     file delete -force $outdir
     list $code $written
@@ -153,7 +149,7 @@ test cu-encrypt-verify "encrypt-originals to temp dir, decryptable output" -body
     set outdir [file join $test_tmpdir "momt_enc_out"]
     file delete -force $outdir
     set fixed "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
-    lassign [run_crypto_utils --encrypt-originals --salt $fixed --out $outdir] code output
+    lassign [run_crypto_utils --encrypt-originals --salt $fixed --out $outdir --src $::fixture_root] code output
     set produced [llength [glob -nocomplain -directory $outdir *.enc]]
     set expected [count_unique_enc_names]
     # Verify a small file: evamo.enc should decrypt back to evamo.ini in-process.
@@ -161,7 +157,7 @@ test cu-encrypt-verify "encrypt-originals to temp dir, decryptable output" -body
     if {$code == 0 && $produced == $expected} {
         if {![llength [info procs decrypt_buffer_v2]]} { source $crypto_util }
         set dec [decrypt_buffer_v2 [file join $outdir "evamo.enc"] $fixed]
-        set orig_fh [open [file join $script_dir "original_files" "Mental Omega" "evamo.ini"] r]
+        set orig_fh [open [file join $::fixture_root "Mental Omega" "evamo.ini"] r]
         fconfigure $orig_fh -translation binary
         set orig [read $orig_fh]
         close $orig_fh
@@ -191,26 +187,22 @@ test cu-usage "usage text shown when no files and no mode" -body {
 # (regression: a buggy self-test native call corrupts the heap
 # and crashes every subsequent native call)
 # --------------------------------------------------------------------------
-test cu-decrypt-buffer-v2 "decrypt_buffer_v2 works after round-trip self-test" -constraints salt_available -body {
+test cu-decrypt-buffer-v2 "decrypt_buffer_v2 works after round-trip self-test" -body {
     source $crypto_util
-    # Operational salt: env > HKCU registry (scoped) > carrier > settings.cfg
-    set salt ""
-    if {[info exists ::env(INI2MAP_SALT)] && [string trim $::env(INI2MAP_SALT)] ne ""} {
-        set salt [string trim $::env(INI2MAP_SALT)]
-    }
-    if {$salt eq "" && [llength [info procs ::Salt::resolve_from_cfg]]} {
-        set salt [::Salt::resolve_from_cfg [file join $script_dir "settings.cfg"]]
-    }
-    if {$salt eq ""} {
-        catch {set salt [dict get [source [file join $script_dir "settings.cfg"]] v2_salt]}
-    }
-    if {$salt eq ""} { error "no operational V2 salt available (env/registry/settings.cfg)" }
-    set dec [decrypt_buffer_v2 [file join $script_dir "evamo.enc"] $salt]
-    set fh [open [file join $script_dir "original_files" "Mental Omega" "evamo.ini"] r]
+    # Encrypt a local fixture with a fixed salt and decrypt it back, so the test
+    # needs no operational assets or registry salt.
+    set fixed "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+    set ini [file join $test_tmpdir "after_selftest.ini"]
+    set enc [file join $test_tmpdir "after_selftest.enc"]
+    set payload "post-selftest payload\r\n"
+    set fh [open $ini w]
     fconfigure $fh -translation binary
-    set orig [read $fh]
+    puts -nonewline $fh $payload
     close $fh
-    expr {$dec ne "" && $dec eq $orig}
+    if {![encrypt_ini_v2 $ini $enc $fixed]} { error "encrypt_ini_v2 failed" }
+    set dec [decrypt_buffer_v2 $enc $fixed]
+    file delete -force $ini $enc
+    expr {$dec eq $payload}
 } -result 1
 
 # --------------------------------------------------------------------------

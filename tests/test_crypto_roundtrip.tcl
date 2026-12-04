@@ -51,16 +51,20 @@ if {![::Crypto::init]} {
 
 set test_files {rulesmo.ini aimo.ini artmo.ini soundmo.ini thememo.ini evamo.ini}
 set original_dir [file join $map_dir "original_files" "Mental Omega"]
-set temp_dir [file join $map_dir "test_temp"]
+set temp_dir [file join $map_dir "tests" "_tmp" "crypto_roundtrip"]
 if {![file isdirectory $temp_dir]} { file mkdir $temp_dir }
 
 set all_passed 1
+set tested 0
+set skipped 0
 foreach f $test_files {
     set orig_path [file join $original_dir $f]
     if {![file exists $orig_path]} {
         puts "SKIP: $f (not found)"
+        incr skipped
         continue
     }
+    incr tested
 
     set enc_path [file join $temp_dir "${f}.enc"]
     set dec_path [file join $temp_dir "${f}.dec"]
@@ -102,9 +106,19 @@ foreach f $test_files {
 # Cleanup
 file delete -force $temp_dir
 
+set total [llength $test_files]
 puts ""
+if {$skipped > 0} {
+    puts "NOTE: skipped $skipped of $total file(s): original_files/Mental Omega is incomplete,"
+    puts "      so those round-trips were not exercised."
+}
+if {$tested == 0} {
+    puts "=== NOTHING VERIFIED: none of the $total test file(s) were found ==="
+    puts "=== The crypto round-trip did not run; install original_files/Mental Omega to exercise it. ==="
+    exit 0
+}
 if {$all_passed} {
-    puts "=== ALL TESTS PASSED ==="
+    puts "=== ALL TESTS PASSED === ($tested of $total file(s) verified)"
 } else {
     puts "=== SOME TESTS FAILED ==="
     exit 1
