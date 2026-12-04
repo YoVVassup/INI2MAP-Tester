@@ -49,7 +49,7 @@ proc cleanup_salt_state {} {
 }
 
 # Deterministic inputs
-set salt_hex "***REMOVED***"
+set salt_hex "deadbeef1234567890abcdef1234567890abcdef1234567890abcdef12345678"
 set dll_hash "35e17075642a9a4b460b4a1b08dc50ef1c3c3a20d6e1a5b7e2b1234567890ffb1"
 set other_dll_hash "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 

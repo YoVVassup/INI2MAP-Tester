@@ -61,3 +61,27 @@ tclsh crypto_utils.tcl --check-salt --scope ra2yrmt
 ```
 
 All three must print `Salt OK` and exit 0.
+
+## 5. Automated hygiene checks
+
+Run the secrets hygiene checker to ensure no secrets are leaked:
+
+```bat
+python tools/check_secrets.py
+```
+
+This checks:
+- `.gitignore` completeness (all sensitive patterns present)
+- No sensitive files tracked by git (`*.enc`, `settings.local*.cfg`, `original_files/`, etc.)
+- No known leaked secret values in tracked files or git history
+- No high-entropy 64-hex strings in non-test source files
+
+For CI, the tool runs automatically (see `.github/workflows/ci.yml`).
+For local development, install the pre-commit hook:
+
+```bat
+cp tools/pre-commit-secrets.sh .git/hooks/pre-commit
+chmod +x .git/hooks/pre-commit
+```
+
+The hook runs `check_secrets.py --tracked` and `check_boxes.py` before each commit.

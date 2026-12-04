@@ -36,6 +36,9 @@ jobs:
       - name: check_boxes.py
         run: python tools/check_boxes.py
 
+      - name: check_secrets.py
+        run: python tools/check_secrets.py
+
       - name: sync_vfs.ps1
         shell: pwsh
         run: ./tools/sync_vfs.ps1

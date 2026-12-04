@@ -14,6 +14,7 @@ README.ru.md text eol=crlf
 
 # Scripts and configs: deterministic LF checkout (Tcl, PowerShell, Python,
 # settings/tags cfg). *.ps1 / *.bat / settings*.cfg must stay ASCII-only.
+*.sh text eol=lf
 *.tcl text eol=lf
 *.py text eol=lf
 *.ps1 text eol=lf
