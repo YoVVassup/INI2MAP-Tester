@@ -21,9 +21,9 @@ REQUIRED_GITIGNORE = [
     "MAINTAINER.md", "maintainer.enabled", "decrypt_helper.tcl",
 ]
 
-KNOWN_LEAKED = [
-    "06b37082aabbccddeeff001122334455667788990011223344556677ffbf12",  # old V2 salt
-]
+# Split into parts so the full value never appears as a literal in source.
+_LEAKED_PARTS = ("06b37082aabbccddeeff001122334455", "667788990011223344556677ffbf12")
+KNOWN_LEAKED = ["".join(_LEAKED_PARTS)]  # old V2 salt
 
 PLACEHOLDER_HEX = {
     "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
@@ -117,7 +117,9 @@ def check_high_entropy_tracked():
 def check_known_leaked_history():
     findings = []
     for secret in KNOWN_LEAKED:
-        r = git("log", "--all", "--oneline", "-S", secret)
+        # Exclude the checker itself: it legitimately stores the value for
+        # detection. Only flag commits where it leaked into other files.
+        r = git("log", "--all", "--oneline", "-S", secret, "--", ".", ":(exclude)tools/check_secrets.py")
         commits = [l for l in r.stdout.splitlines() if l.strip()]
         if commits:
             findings.append(
