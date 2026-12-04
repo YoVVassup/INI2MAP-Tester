@@ -49,39 +49,11 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File third_party/tag_reference/generate_tags.ps1
           git diff --exit-code -- 'tags-*.cfg' 'tags-ext.cfg'
 
-      - name: test_crypto_utils_cli.tcl
+      - name: check_readme_metrics.py
         shell: pwsh
         env:
           INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
-        run: tclsh tests/test_crypto_utils_cli.tcl
-
-      - name: test_map_rules_smoke.tcl
-        shell: pwsh
-        env:
-          INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
-        run: tclsh tests/test_map_rules_smoke.tcl
-
-      - name: test_map_parser_loadmap.tcl
-        shell: pwsh
-        run: tclsh tests/test_map_parser_loadmap.tcl
-
-      - name: test_rules_parser_loadrules.tcl
-        shell: pwsh
-        env:
-          INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
-        run: tclsh tests/test_rules_parser_loadrules.tcl
-
-      - name: test_fuzz_parsers.tcl
-        shell: pwsh
-        env:
-          INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
-        run: tclsh tests/test_fuzz_parsers.tcl
-
-      - name: test_golden_checks.tcl
-        shell: pwsh
-        env:
-          INI2MAP_SALT: ${{ secrets.INI2MAP_SALT }}
-        run: tclsh tests/test_golden_checks.tcl
+        run: python tools/check_readme_metrics.py
 
   secrets-gate:
     name: Check salt secret

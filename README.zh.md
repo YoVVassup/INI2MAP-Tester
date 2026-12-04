@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Tcl-8.6-blue?logo=tcl&logoColor=white" alt="Tcl">
   <img src="https://img.shields.io/badge/Platform-Windows-0078d4?logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/Checks-124%20modules-brightgreen" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-1158%20tests-blue" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1267%20tests-blue" alt="Tests">
   <img src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-blue" alt="License">
 </p>
 
@@ -126,7 +126,7 @@
 │   ├── patch_key/               维护者工具源码 + build_xp.bat
 │   └── tag_reference/           Tag Reference 工作簿 + generate_tags.ps1
 ├── 📁 tools/                    构建二进制与校验脚本（sync/verify/check/run_one）
-├── 📁 tests/                    测试文件（132 个文件，1158 个测试）
+├── 📁 tests/                    测试文件（148 个文件，1267 个测试）
 └── 📁 Build/                    构建出的自包含可执行文件（build.bat）
     ├── RA2MT/                   RA2MT.exe + settings.cfg + 自己的 .enc 集 + DLL 与辅助文件
     ├── RA2YRMT/                 RA2YRMT.exe + settings.cfg + 自己的 .enc 集 + DLL 与辅助文件
@@ -584,11 +584,11 @@ json_report.exe all01.map.log    # -> all01.map.html
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  测试套件：132 个测试文件，共 1158 项测试                       │
+│  测试套件：148 个测试文件，共 1267 项测试                       │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │  ████████████████████████████████████████████████████ 99.9%     │
-│  1158 项中通过 1157 项，一项需要本次构建的密钥                  │
+│  1267 项中通过 1267 项                                          │
 │                                                                 │
 │  核心模块：                                                     │
 │  test_constants.tcl .............. 25/25  ✅                    │

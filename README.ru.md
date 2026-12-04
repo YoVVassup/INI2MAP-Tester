@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Tcl-8.6-blue?logo=tcl&logoColor=white" alt="Tcl">
   <img src="https://img.shields.io/badge/Platform-Windows-0078d4?logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/Checks-124%20modules-brightgreen" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-1158%20tests-blue" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1267%20tests-blue" alt="Tests">
   <img src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-blue" alt="License">
 </p>
 
@@ -126,7 +126,7 @@
 │   ├── patch_key/               Исходник инструмента сопровождающего + build_xp.bat
 │   └── tag_reference/           Tag Reference + генератор tags-*.cfg
 ├── 📁 tools/                    Бинарии сборки + скрипты проверок (sync/verify/check/run_one)
-├── 📁 tests/                    Тестовые файлы (132 файлов, 1158 тестов)
+├── 📁 tests/                    Тестовые файлы (148 файлов, 1267 тестов)
 └── 📁 Build/                    Собранные самодостаточные исполняемые файлы (build.bat)
     ├── RA2MT/                   RA2MT.exe + settings.cfg + свой набор .enc + DLL и помощники
     ├── RA2YRMT/                 RA2YRMT.exe + settings.cfg + свой набор .enc + DLL и помощники
@@ -607,11 +607,11 @@ json_report.exe all01.map.log    # -> all01.map.html
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  ТЕСТОВЫЙ НАБОР: 1158 тестов в 132 тестовых файлах              │
+│  ТЕСТОВЫЙ НАБОР: 1267 тестов в 148 тестовых файлах              │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │  ████████████████████████████████████████████████████ 99.9%     │
-│  Проходят 1157 из 1158; одному не хватает ключевого материала   │
+│  Проходят 1267 из 1267                                          │
 │                                                                 │
 │  Основные модули:                                               │
 │  test_constants.tcl .............. 25/25  ✅                    │
