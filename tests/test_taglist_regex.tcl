@@ -18,7 +18,8 @@ source [file join $map_dir "taglist" "taglist.tcl"]
 # Load the whitelists from a scratch dir: the project's tags-ext.cfg is filled
 # by real validation runs, which would make the "unknown tag" cases below pass
 # (or fail) depending on what was validated before the suite.
-set tmp_root [file join $map_dir "tests" "_tmp"]
+set tmp_root [file join $map_dir "tests" "_tmp" "test_taglist_regex"]
+catch {file delete -force $tmp_root}
 file mkdir $tmp_root
 set cfg_dir [file join $tmp_root "taglist_regex_cfg"]
 file delete -force $cfg_dir

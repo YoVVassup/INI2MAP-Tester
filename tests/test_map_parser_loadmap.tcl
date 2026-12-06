@@ -7,7 +7,8 @@ namespace import ::tcltest::*
 
 set script_dir [file dirname [file dirname [info script]]]
 set map_dir $script_dir
-set tmpdir [file join $map_dir "tests" "_tmp"]
+set tmpdir [file join $map_dir "tests" "_tmp" "test_map_parser_loadmap"]
+catch {file delete -force $tmpdir}
 file mkdir $tmpdir
 
 source [file join $map_dir "constants.tcl"]

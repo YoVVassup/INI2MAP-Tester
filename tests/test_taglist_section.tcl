@@ -24,6 +24,7 @@ set ::Data::logproc ::Logging::logputs_impl
 # project's tags-ext.cfg (it appends every unknown tag there).
 set tmp_dir [file join $script_dir "tests" "_tmp" "taglist_section"]
 file delete -force $tmp_dir
+catch {file delete -force $tmp_dir}
 file mkdir $tmp_dir
 file copy -force [file join $script_dir "tags-ares.cfg"] [file join $tmp_dir "tags-ares.cfg"]
 set ::TagList::taglist_dir $tmp_dir

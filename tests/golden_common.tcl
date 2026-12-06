@@ -87,7 +87,7 @@ set _crypto_ok [::Crypto::init]
 # ------------------------------------------------------------------
 # Synthetic rules: use isolated filenames so real .enc files are never touched
 # ------------------------------------------------------------------
-set _tmpdir [file join $map_dir "tests" "_tmp"]
+set _tmpdir [file join $map_dir "tests" "_tmp" "golden"]
 file mkdir $_tmpdir
 set _syn_rules_ini [file join $_tmpdir "synthetic_rulesmo.ini"]
 set _syn_rules_enc [file join $_tmpdir "synthetic_rulesmo.enc"]
@@ -151,7 +151,7 @@ if {$::CLI::salt ne ""} { set ::Crypto::v2_salt $::CLI::salt } elseif {[info exi
 # ------------------------------------------------------------------
 # Synthetic map fixture (always, for CI consistency)
 # ------------------------------------------------------------------
-set _tmpdir [file join $map_dir "tests" "_tmp"]
+set _tmpdir [file join $map_dir "tests" "_tmp" "golden"]
 file mkdir $_tmpdir
 set _test_map [file join $_tmpdir "synthetic_golden.map"]
 set fh [open $_test_map w]
@@ -185,4 +185,4 @@ set ::Data::sound_check_audio 0
 # Pre-source audio parser
 catch { source [file join $map_dir "audio_parser.tcl"] }
 
-mapcheck
+mapcheck

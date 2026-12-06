@@ -13,7 +13,8 @@ package require tcltest
 namespace import ::tcltest::*
 
 set script_dir [file dirname [file dirname [info script]]]
-set test_tmpdir [file join $script_dir "tests" "_tmp"]
+set test_tmpdir [file join $script_dir "tests" "_tmp" "test_salt"]
+catch {file delete -force $test_tmpdir}
 file mkdir $test_tmpdir
 
 lappend ::auto_path [file join $script_dir "others" "sha256"]

@@ -52,6 +52,7 @@ if {![::Crypto::init]} {
 set test_files {rulesmo.ini aimo.ini artmo.ini soundmo.ini thememo.ini evamo.ini}
 set original_dir [file join $map_dir "original_files" "Mental Omega"]
 set temp_dir [file join $map_dir "tests" "_tmp" "crypto_roundtrip"]
+catch {file delete -force $temp_dir}
 if {![file isdirectory $temp_dir]} { file mkdir $temp_dir }
 
 set all_passed 1

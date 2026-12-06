@@ -111,6 +111,14 @@ proc asset_guard_diff {before after} {
     return $problems
 }
 
+# Clean any stale workspace from a previous (possibly crashed) run before we start,
+# so leftover files in tests/_tmp cannot leak into this run or be mistaken for
+# output of the current one. Kept for inspection when tests fail (see below).
+foreach _stale [list [file join $script_dir "_tmp"]                     [file join $script_dir "tests" "_tmp"]                     [file join $root_dir "_tmp"]] {
+    if {[file isdirectory $_stale]} { catch {file delete -force $_stale} }
+}
+unset _stale
+
 set assets_before [asset_guard_snapshot $root_dir]
 
 set files [lsort [glob -nocomplain [file join $script_dir "test_*.tcl"]]]

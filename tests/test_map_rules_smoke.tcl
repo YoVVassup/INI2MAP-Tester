@@ -56,8 +56,8 @@ set _crypto_ok [::Crypto::init]
 # not ship the copyrighted TEST.map) still exercises load_map.
 set _test_map [file join $map_dir "TEST.map"]
 if {![file exists $_test_map]} {
-    set _test_map [file join $map_dir "tests" "_tmp" "synthetic.map"]
-    file mkdir [file join $map_dir "tests" "_tmp"]
+    set _test_map [file join $map_dir "tests" "_tmp" "test_map_rules_smoke" "synthetic.map"]
+    file mkdir [file join $map_dir "tests" "_tmp" "test_map_rules_smoke"]
     if {![file exists $_test_map]} {
         set fh [open $_test_map w]
         puts $fh "\[Map\]"
@@ -78,7 +78,8 @@ if {![file exists $_test_map]} {
 # overwrite the real, gitignored game assets with test fixtures.
 set _rules_enc [file join $map_dir "rulesmo.enc"]
 if {![file exists $_rules_enc] && $_crypto_ok} {
-    set _tmpdir [file join $map_dir "tests" "_tmp"]
+    set _tmpdir [file join $map_dir "tests" "_tmp" "test_map_rules_smoke"]
+    catch {file delete -force $_tmpdir}
     file mkdir $_tmpdir
     set _rules_ini [file join $_tmpdir "synthetic_smoke_rules.ini"]
     set fh [open $_rules_ini w]
