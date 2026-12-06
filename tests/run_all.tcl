@@ -114,7 +114,7 @@ proc asset_guard_diff {before after} {
 # Clean any stale workspace from a previous (possibly crashed) run before we start,
 # so leftover files in tests/_tmp cannot leak into this run or be mistaken for
 # output of the current one. Kept for inspection when tests fail (see below).
-foreach _stale [list [file join $script_dir "_tmp"]                     [file join $script_dir "tests" "_tmp"]                     [file join $root_dir "_tmp"]] {
+foreach _stale [list [file join $root_dir "tests" "_tmp"] [file join $root_dir "_tmp"]] {
     if {[file isdirectory $_stale]} { catch {file delete -force $_stale} }
 }
 unset _stale
@@ -210,7 +210,7 @@ set elapsed [expr {[clock milliseconds] - $start_ms}]
 
 # Shared workspace used by the test files (_tmp): drop it after a fully green
 # run, keep it for inspection when something failed
-set tmp_dir [file join $script_dir "_tmp"]
+set tmp_dir [file join $root_dir "tests" "_tmp"]
 if {[file isdirectory $tmp_dir]} {
     if {$files_bad == 0} {
         catch {file delete -force $tmp_dir}

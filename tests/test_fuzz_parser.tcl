@@ -28,7 +28,6 @@ source [file join $script_dir validators.tcl]
 source [file join $script_dir checks.tcl]
 
 set tmp_dir [file join $tests_dir "_tmp" "fuzz_parser"]
-file delete -force $tmp_dir
 catch {file delete -force $tmp_dir}
 file mkdir $tmp_dir
 

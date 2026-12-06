@@ -63,7 +63,6 @@ if {![file exists $src_map]} {
 }
 
 set tmp [file join $script_dir "_fuzz_maps"]
-file delete -force $tmp
 catch {file delete -force $tmp}
 file mkdir $tmp
 

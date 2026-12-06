@@ -35,7 +35,6 @@ if {![::Crypto::init]} {
 }
 
 set test_dir [file join $map_dir "tests" "_tmp" "crypto_src_tmp"]
-file delete -force $test_dir
 catch {file delete -force $test_dir}
 file mkdir $test_dir
 
