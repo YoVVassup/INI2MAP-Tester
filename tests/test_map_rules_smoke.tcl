@@ -54,33 +54,34 @@ set _crypto_ok [::Crypto::init]
 
 # Prefer the real TEST.map; fall back to a synthetic map so CI (which does
 # not ship the copyrighted TEST.map) still exercises load_map.
+set _tmpdir [file join $map_dir "tests" "_tmp" "test_map_rules_smoke"]
 set _test_map [file join $map_dir "TEST.map"]
+set _rules_enc [file join $map_dir "rulesmo.enc"]
+# Reset the fixture directory once, before either fixture is written: deleting
+# it again per fixture would remove files the other fixture already created.
+if {![file exists $_test_map] || (![file exists $_rules_enc] && $_crypto_ok)} {
+    catch {file delete -force $_tmpdir}
+    file mkdir $_tmpdir
+}
 if {![file exists $_test_map]} {
-    set _test_map [file join $map_dir "tests" "_tmp" "test_map_rules_smoke" "synthetic.map"]
-    file mkdir [file join $map_dir "tests" "_tmp" "test_map_rules_smoke"]
-    if {![file exists $_test_map]} {
-        set fh [open $_test_map w]
-        puts $fh "\[Map\]"
-        puts $fh "Size=0,0,50,50"
-        puts $fh ""
-        puts $fh "\[Basic\]"
-        puts $fh "Name=Synthetic"
-        puts $fh ""
-        puts $fh "\[CellTags\]"
-        puts $fh "0=Tag"
-        close $fh
-    }
+    set _test_map [file join $_tmpdir "synthetic.map"]
+    set fh [open $_test_map w]
+    puts $fh "\[Map\]"
+    puts $fh "Size=0,0,50,50"
+    puts $fh ""
+    puts $fh "\[Basic\]"
+    puts $fh "Name=Synthetic"
+    puts $fh ""
+    puts $fh "\[CellTags\]"
+    puts $fh "0=Tag"
+    close $fh
 }
 
 # Prefer the real rulesmo.enc. When it is absent (CI, or a checkout without the
 # game assets) build an isolated synthetic rules file in tests/_tmp. Never write
 # to original_files/ or the project root: --encrypt-originals would then
 # overwrite the real, gitignored game assets with test fixtures.
-set _rules_enc [file join $map_dir "rulesmo.enc"]
 if {![file exists $_rules_enc] && $_crypto_ok} {
-    set _tmpdir [file join $map_dir "tests" "_tmp" "test_map_rules_smoke"]
-    catch {file delete -force $_tmpdir}
-    file mkdir $_tmpdir
     set _rules_ini [file join $_tmpdir "synthetic_smoke_rules.ini"]
     set fh [open $_rules_ini w]
     puts $fh "\[InfantryTypes\]"
