@@ -69,8 +69,8 @@ proc ::AICheck::check_voxelanims {} {
                 "Spawns" {
                     # $val is a VoxelAnim NAME; vanims is index-keyed, so match by value
                     set spawn_found 0
-                    foreach vname [array values ::Data::vanims] {
-                        if {$vname eq $val} { set spawn_found 1; break }
+                    foreach _vidx [array names ::Data::vanims] {
+                        if {$::Data::vanims($_vidx) eq $val} { set spawn_found 1; break }
                     }
                     if {!$spawn_found && [info exists ::Data::rulesdata($val)]} {
                         set spawn_found 1

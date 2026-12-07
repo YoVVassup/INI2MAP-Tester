@@ -75,6 +75,11 @@ proc ::MapParser::parse_map {filename} {
             ::MapParser::process_house_data $country_id
         }
     }
+
+    # Discover weapons/projectiles declared only by their own sections (RA2/YR).
+    if {[info commands ::Rules::discover_unlisted_types] ne ""} {
+        ::Rules::discover_unlisted_types
+    }
 }
 
 return

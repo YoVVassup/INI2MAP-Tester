@@ -13,9 +13,17 @@
   <img src="https://img.shields.io/badge/Tcl-8.6-blue?logo=tcl&logoColor=white" alt="Tcl">
   <img src="https://img.shields.io/badge/Platform-Windows-0078d4?logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/Checks-124%20modules-brightgreen" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-1267%20tests-blue" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1273%20tests-blue" alt="Tests">
   <img src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-blue" alt="License">
 </p>
+
+<p align="center">
+  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/MOMT.exe.svg?label=MOMT%20downloads" alt="MOMT downloads"></a>
+  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/RA2MT.exe.svg?label=RA2MT%20downloads" alt="RA2MT downloads"></a>
+  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/RA2YRMT.exe.svg?label=RA2YRMT%20downloads" alt="RA2YRMT downloads"></a>
+</p>
+
+> 本项目与 Electronic Arts (EA) 及 Westwood Studios 无关联，也未获其认可。Command & Conquer 与 Red Alert 是 Electronic Arts Inc. 的商标。
 
 ---
 
@@ -126,7 +134,7 @@
 │   ├── patch_key/               维护者工具源码 + build_xp.bat
 │   └── tag_reference/           Tag Reference 工作簿 + generate_tags.ps1
 ├── 📁 tools/                    构建二进制与校验脚本（sync/verify/check/run_one）
-├── 📁 tests/                    测试文件（148 个文件，1267 个测试）
+├── 📁 tests/                    测试文件（150 个文件，1273 个测试）
 └── 📁 Build/                    构建出的自包含可执行文件（build.bat）
     ├── RA2MT/                   RA2MT.exe + settings.cfg + 自己的 .enc 集 + DLL 与辅助文件
     ├── RA2YRMT/                 RA2YRMT.exe + settings.cfg + 自己的 .enc 集 + DLL 与辅助文件
@@ -584,11 +592,11 @@ json_report.exe all01.map.log    # -> all01.map.html
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  测试套件：148 个测试文件，共 1267 项测试                       │
+│  测试套件：150 个测试文件，共 1273 项测试                       │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │  ████████████████████████████████████████████████████ 99.9%     │
-│  1267 项中通过 1267 项                                          │
+│  1273 项中通过 1273 项                                          │
 │                                                                 │
 │  核心模块：                                                     │
 │  test_constants.tcl .............. 25/25  ✅                    │
@@ -602,7 +610,7 @@ json_report.exe all01.map.log    # -> all01.map.html
 │  test_rules_parser.tcl ........... 20/20  ✅                    │
 │  test_audio_parser.tcl ...........  8/8   ✅                    │
 │  test_crypto_source_preserved.tcl   4/4   ✅                    │
-│  test_taglist_attacheffect.tcl ....................... 10/10  ✅│
+│  test_taglist_attacheffect.tcl ... 10/10  ✅                    │
 │  test_taglist_regex.tcl .......... 18/18  ✅                    │
 │  test_taglist_section.tcl .........  7/7  ✅                    │
 │  test_validators_core.tcl ......... 86/86  ✅                   │
@@ -616,7 +624,7 @@ json_report.exe all01.map.log    # -> all01.map.html
 │  test_crypto_utils_cli.tcl .........  6/7   ❌                  │
 │  test_salt.tcl .................... 22/22  ✅                   │
 │                                                                 │
-│  另有 108 个其余测试文件（396 项额外测试）                      │
+│  另有 126 个其余测试文件（511 项额外测试）                      │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```

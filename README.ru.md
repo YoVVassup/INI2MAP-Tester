@@ -13,9 +13,17 @@
   <img src="https://img.shields.io/badge/Tcl-8.6-blue?logo=tcl&logoColor=white" alt="Tcl">
   <img src="https://img.shields.io/badge/Platform-Windows-0078d4?logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/Checks-124%20modules-brightgreen" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-1267%20tests-blue" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1273%20tests-blue" alt="Tests">
   <img src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-blue" alt="License">
 </p>
+
+<p align="center">
+  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/MOMT.exe.svg?label=MOMT%20downloads" alt="MOMT downloads"></a>
+  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/RA2MT.exe.svg?label=RA2MT%20downloads" alt="RA2MT downloads"></a>
+  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/RA2YRMT.exe.svg?label=RA2YRMT%20downloads" alt="RA2YRMT downloads"></a>
+</p>
+
+> Этот проект не связан с Electronic Arts (EA) и Westwood Studios и не одобрен ими. Command & Conquer и Red Alert являются торговыми марками Electronic Arts Inc.
 
 ---
 
@@ -126,7 +134,7 @@
 │   ├── patch_key/               Исходник инструмента сопровождающего + build_xp.bat
 │   └── tag_reference/           Tag Reference + генератор tags-*.cfg
 ├── 📁 tools/                    Бинарии сборки + скрипты проверок (sync/verify/check/run_one)
-├── 📁 tests/                    Тестовые файлы (148 файлов, 1267 тестов)
+├── 📁 tests/                    Тестовые файлы (150 файлов, 1273 тестов)
 └── 📁 Build/                    Собранные самодостаточные исполняемые файлы (build.bat)
     ├── RA2MT/                   RA2MT.exe + settings.cfg + свой набор .enc + DLL и помощники
     ├── RA2YRMT/                 RA2YRMT.exe + settings.cfg + свой набор .enc + DLL и помощники
@@ -607,11 +615,11 @@ json_report.exe all01.map.log    # -> all01.map.html
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  ТЕСТОВЫЙ НАБОР: 1267 тестов в 148 тестовых файлах              │
+│  ТЕСТОВЫЙ НАБОР: 1273 тестов в 150 тестовых файлах              │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │  ████████████████████████████████████████████████████ 99.9%     │
-│  Проходят 1267 из 1267                                          │
+│  Проходят 1273 из 1273                                          │
 │                                                                 │
 │  Основные модули:                                               │
 │  test_constants.tcl .............. 25/25  ✅                    │
@@ -625,7 +633,7 @@ json_report.exe all01.map.log    # -> all01.map.html
 │  test_rules_parser.tcl ........... 20/20  ✅                    │
 │  test_audio_parser.tcl ...........  8/8   ✅                    │
 │  test_crypto_source_preserved.tcl   4/4   ✅                    │
-│  test_taglist_attacheffect.tcl ....................... 10/10  ✅│
+│  test_taglist_attacheffect.tcl ... 10/10  ✅                    │
 │  test_taglist_regex.tcl .......... 18/18  ✅                    │
 │  test_taglist_section.tcl .........  7/7  ✅                    │
 │  test_validators_core.tcl ......... 86/86  ✅                   │
@@ -639,7 +647,7 @@ json_report.exe all01.map.log    # -> all01.map.html
 │  test_crypto_utils_cli.tcl .........  6/7   ❌                  │
 │  test_salt.tcl .................... 22/22  ✅                   │
 │                                                                 │
-│  Плюс 108 прочих тестовых файлов (396 доп. тестов)              │
+│  Плюс 126 прочих тестовых файлов (511 доп. тестов)              │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```

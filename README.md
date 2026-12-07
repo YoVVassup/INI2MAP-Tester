@@ -13,9 +13,17 @@
   <img src="https://img.shields.io/badge/Tcl-8.6-blue?logo=tcl&logoColor=white" alt="Tcl">
   <img src="https://img.shields.io/badge/Platform-Windows-0078d4?logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/Checks-124%20modules-brightgreen" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-1267%20tests-blue" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1273%20tests-blue" alt="Tests">
   <img src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-blue" alt="License">
 </p>
+
+<p align="center">
+  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/MOMT.exe.svg?label=MOMT%20downloads" alt="MOMT downloads"></a>
+  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/RA2MT.exe.svg?label=RA2MT%20downloads" alt="RA2MT downloads"></a>
+  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/RA2YRMT.exe.svg?label=RA2YRMT%20downloads" alt="RA2YRMT downloads"></a>
+</p>
+
+> This project is not affiliated with, endorsed by, or associated with Electronic Arts (EA) or Westwood Studios. Command & Conquer and Red Alert are trademarks of Electronic Arts Inc.
 
 ---
 
@@ -126,7 +134,7 @@
 │   ├── patch_key/               Maintainer tooling source + build_xp.bat
 │   └── tag_reference/           Tag Reference workbook + generate_tags.ps1
 ├── 📁 tools/                    Build binaries + verification scripts (sync/verify/check/run_one)
-├── 📁 tests/                    Test files (148 files, 1267 tests)
+├── 📁 tests/                    Test files (150 files, 1273 tests)
 └── 📁 Build/                    Built self-contained executables (build.bat)
     ├── RA2MT/                   RA2MT.exe + settings.cfg + its .enc set + DLL + helpers
     ├── RA2YRMT/                 RA2YRMT.exe + settings.cfg + its .enc set + DLL + helpers
@@ -600,11 +608,11 @@ animations; `prereq_check` (W) validates building prerequisites and TechLevels;
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  TEST SUITE: 1267 tests across 148 test files                   │
+│  TEST SUITE: 1273 tests across 150 test files                   │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │  ████████████████████████████████████████████████████ 99.9%     │
-│  1267 of 1267 pass                                              │
+│  1273 of 1273 pass                                              │
 │                                                                 │
 │  Core modules:                                                  │
 │  test_constants.tcl .............. 25/25  ✅                    │
@@ -618,7 +626,7 @@ animations; `prereq_check` (W) validates building prerequisites and TechLevels;
 │  test_rules_parser.tcl ........... 20/20  ✅                    │
 │  test_audio_parser.tcl ...........  8/8   ✅                    │
 │  test_crypto_source_preserved.tcl   4/4   ✅                    │
-│  test_taglist_attacheffect.tcl ....................... 10/10  ✅│
+│  test_taglist_attacheffect.tcl ... 10/10  ✅                    │
 │  test_taglist_regex.tcl .......... 18/18  ✅                    │
 │  test_taglist_section.tcl .........  7/7  ✅                    │
 │  test_validators_core.tcl ......... 86/86  ✅                   │
@@ -632,7 +640,7 @@ animations; `prereq_check` (W) validates building prerequisites and TechLevels;
 │  test_crypto_utils_cli.tcl .........  6/7   ❌                  │
 │  test_salt.tcl .................... 22/22  ✅                   │
 │                                                                 │
-│  Plus 108 other test files (396 additional tests)               │
+│  Plus 126 other test files (511 additional tests)               │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```

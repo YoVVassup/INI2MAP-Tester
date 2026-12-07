@@ -261,5 +261,84 @@ proc ::Rules::load_rules {filepath} {
     if {![info exists ::Data::projectiles] || [array size ::Data::projectiles] == 0} {
         ::Logging::warning "No Projectiles loaded from rules file."
     }
+    # RA2/YR do not use WeaponTypes/Projectiles registration lists: weapons and
+    # projectiles are declared by their own sections. Discover any referenced
+    # weapon/projectile whose section exists so checks and ref_check work.
+    ::Rules::discover_unlisted_types
     return 1
+}
+
+# --- Discover weapons/projectiles that are declared only by their own sections ---
+# In vanilla RA2/YR there are no WeaponTypes/Projectiles registration lists:
+# a weapon/projectile is declared by creating its section and referencing it.
+# Collect such referenced names (when their section exists) into the same arrays
+# used by checks and ref_check, so unlisted declarations are validated too.
+proc ::Rules::discover_unlisted_types {} {
+    if {![info exists ::Data::rulesdata]} { return }
+
+    set weapon_props [dict create]
+    foreach p {Primary Secondary DeathWeapon ElitePrimary EliteSecondary EliteDeathWeapon WeaponType AirburstWeapon ShrapnelWeapon} {
+        dict set weapon_props $p 1
+    }
+    for {set i 1} {$i <= 127} {incr i} {
+        dict set weapon_props "Weapon$i" 1
+        dict set weapon_props "EliteWeapon$i" 1
+    }
+
+    set weapon_candidates [dict create]
+    set projectile_candidates [dict create]
+
+    foreach src {::Data::rulesdata ::Data::rawmapdata} {
+        if {![info exists $src]} continue
+        foreach section [array names $src] {
+            if {$section eq ""} continue
+            foreach line [set ${src}($section)] {
+                set eq [string first "=" $line]
+                if {$eq == -1} continue
+                set key [string trim [string range $line 0 [expr {$eq - 1}]]]
+                set val [string trim [string range $line [expr {$eq + 1}] end]]
+                if {$val eq "" || $val eq "none" || $val eq "<none>"} continue
+
+                if {[dict exists $weapon_props $key]} {
+                    if {[info exists ::Data::rulesdata($val)] || [info exists ::Data::rawmapdata($val)]} {
+                        dict set weapon_candidates $val 1
+                    }
+                } elseif {$key eq "Projectile"} {
+                    if {[info exists ::Data::rulesdata($val)] || [info exists ::Data::rawmapdata($val)]} {
+                        dict set projectile_candidates $val 1
+                    }
+                }
+            }
+        }
+    }
+
+    if {![info exists ::Data::weapons]} {
+        set ::Data::weapons(__dummy__) 1
+        unset ::Data::weapons(__dummy__)
+    }
+    foreach name [dict keys $weapon_candidates] {
+        set found 0
+        foreach {idx w} [array get ::Data::weapons] {
+            if {$w eq $name} { set found 1; break }
+        }
+        if {!$found} {
+            set next_idx [array size ::Data::weapons]
+            set ::Data::weapons($next_idx) $name
+        }
+    }
+
+    if {![info exists ::Data::projectiles]} {
+        set ::Data::projectiles(__dummy__) 1
+        unset ::Data::projectiles(__dummy__)
+    }
+    foreach name [dict keys $projectile_candidates] {
+        set found 0
+        foreach {idx p} [array get ::Data::projectiles] {
+            if {$p eq $name} { set found 1; break }
+        }
+        if {!$found} {
+            set next_idx [array size ::Data::projectiles]
+            set ::Data::projectiles($next_idx) $name
+        }
+    }
 }

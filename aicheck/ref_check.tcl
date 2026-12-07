@@ -99,7 +99,7 @@ proc ::AICheck::_check_references_impl {} {
                 if {$val eq "" || $val eq "none" || $val eq "<none>"} continue
 
                 if {[dict exists $techno_weapon_props $pfx] || [dict exists $projectile_weapon_props $pfx]} {
-                    if {![dict exists $known_weapons $val] && ![dict exists $raw_weapons $val]} {
+                    if {![dict exists $known_weapons $val] && ![dict exists $raw_weapons $val] && ![info exists ::Data::rulesdata($val)] && ![info exists ::Data::rawmapdata($val)]} {
                         ::Logging::warning "\[$section\] uses undeclared Weapon: $val"
                     } else {
                         dict set used_weapons $val 1
@@ -111,7 +111,7 @@ proc ::AICheck::_check_references_impl {} {
                         dict set used_warheads $val 1
                     }
                 } elseif {$pfx eq "Projectile"} {
-                    if {![dict exists $known_projectiles $val] && ![dict exists $raw_projectiles $val]} {
+                    if {![dict exists $known_projectiles $val] && ![dict exists $raw_projectiles $val] && ![info exists ::Data::rulesdata($val)] && ![info exists ::Data::rawmapdata($val)]} {
                         ::Logging::warning "\[$section\] uses undeclared Projectile: $val"
                     } else {
                         dict set used_projectiles $val 1
