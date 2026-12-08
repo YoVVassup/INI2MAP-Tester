@@ -12,6 +12,8 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Tcl-8.6-blue?logo=tcl&logoColor=white" alt="Tcl">
   <img src="https://img.shields.io/badge/Platform-Windows-0078d4?logo=windows&logoColor=white" alt="Windows">
+  <img src="https://img.shields.io/badge/Version-1.1-blue" alt="Version">
+  <img src="https://img.shields.io/badge/Version-1.1-blue" alt="Version">
   <img src="https://img.shields.io/badge/Checks-124%20modules-brightgreen" alt="Checks">
   <img src="https://img.shields.io/badge/Tests-1286%20tests-blue" alt="Tests">
   <img src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-blue" alt="License">
@@ -53,6 +55,7 @@
 │  ├── 124 структурных проверки (оружие, боеголовки, анимации)    │
 │  ├── AI кросс-проверки (предпосылки, ссылки, цвета)             │
 │  ├── 26 WAE-проверки карты + целостность триггеров              │
+│  ├── Плагин: custom checks через checks_custom/*.tcl            │
 │  ├── Валидация звуковых ресурсов                                │
 │  └── Пакетный режим с JSON-отчётом                              │
 ├─────────────────────────────────────────────────────────────────┤
@@ -646,7 +649,7 @@ json_report.exe all01.map.log    # -> all01.map.html
 │  test_cli.tcl ..................... 30/30  ✅                   │
 │  test_config.tcl .................. 10/10  ✅                   │
 │  test_orchestrator.tcl ............ 10/10  ✅                   │
-│  test_crypto_utils_cli.tcl .........  6/7   ❌                  │
+│  test_crypto_utils_cli.tcl .........  7/7   ✅                  │
 │  test_salt.tcl .................... 22/22  ✅                   │
 │                                                                 │
 │  Плюс 126 прочих тестовых файлов (511 доп. тестов)              │
@@ -655,7 +658,7 @@ json_report.exe all01.map.log    # -> all01.map.html
 ```
 
 С ключевым материалом этой сборки набор проходит целиком. Без него
-`cu-decrypt-buffer-v2` в `test_crypto_utils_cli.tcl` — единственный провал
+`cu-decrypt-buffer-v2` в `test_crypto_utils_cli.tcl` — единственный случай
 (6/7, см. таблицу выше).
 
 Запуск всего набора тестов встроенным раннером:

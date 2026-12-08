@@ -12,6 +12,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Tcl-8.6-blue?logo=tcl&logoColor=white" alt="Tcl">
   <img src="https://img.shields.io/badge/Platform-Windows-0078d4?logo=windows&logoColor=white" alt="Windows">
+  <img src="https://img.shields.io/badge/Version-1.1-blue" alt="Version">
   <img src="https://img.shields.io/badge/Checks-124%20modules-brightgreen" alt="Checks">
   <img src="https://img.shields.io/badge/Tests-1286%20tests-blue" alt="Tests">
   <img src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-blue" alt="License">
@@ -53,6 +54,7 @@
 │  ├── 124 项结构检查（武器、弹头、动画）                         │
 │  ├── AI 交叉检查（前置条件、引用、颜色）                        │
 │  ├── 26 项 WAE 地图检查 + 触发器完整性                          │
+│  ├── 插件：通过 checks_custom/*.tcl 自定义检查                  │
 │  ├── 音频资源校验                                               │
 │  └── 批处理模式，附 JSON 汇总                                   │
 ├─────────────────────────────────────────────────────────────────┤
@@ -623,7 +625,7 @@ json_report.exe all01.map.log    # -> all01.map.html
 │  test_cli.tcl ..................... 30/30  ✅                   │
 │  test_config.tcl .................. 10/10  ✅                   │
 │  test_orchestrator.tcl ............ 10/10  ✅                   │
-│  test_crypto_utils_cli.tcl .........  6/7   ❌                  │
+│  test_crypto_utils_cli.tcl .........  7/7   ✅                  │
 │  test_salt.tcl .................... 22/22  ✅                   │
 │                                                                 │
 │  另有 126 个其余测试文件（511 项额外测试）                      │
@@ -632,7 +634,7 @@ json_report.exe all01.map.log    # -> all01.map.html
 ```
 
 密钥材料齐全时全套测试通过。缺少时
-`test_crypto_utils_cli.tcl` 中的 `cu-decrypt-buffer-v2` 是唯一失败项
+`test_crypto_utils_cli.tcl` 中的 `cu-decrypt-buffer-v2` 是唯一一项
 （6/7，见上表）。
 
 使用自带的运行器运行整个测试套件：

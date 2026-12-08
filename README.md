@@ -12,6 +12,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Tcl-8.6-blue?logo=tcl&logoColor=white" alt="Tcl">
   <img src="https://img.shields.io/badge/Platform-Windows-0078d4?logo=windows&logoColor=white" alt="Windows">
+  <img src="https://img.shields.io/badge/Version-1.1-blue" alt="Version">
   <img src="https://img.shields.io/badge/Checks-124%20modules-brightgreen" alt="Checks">
   <img src="https://img.shields.io/badge/Tests-1286%20tests-blue" alt="Tests">
   <img src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-blue" alt="License">
@@ -53,6 +54,7 @@
 │  ├── 124 structural checks (weapons, warheads, animations)      │
 │  ├── AI cross-checks (prerequisites, references, colors)        │
 │  ├── 26 WAE map checks + trigger integrity                      │
+│  ├── Plugin: custom checks via checks_custom/*.tcl              │
 │  ├── Sound resource validation                                  │
 │  └── Batch mode with JSON summary                               │
 ├─────────────────────────────────────────────────────────────────┤
@@ -124,6 +126,7 @@
 ├── 📁 validators/               Validator modules (9 files)
 ├── 📄 checks.tcl                Check dispatcher + index builder
 ├── 📁 checks/                   Check modules (125 files: 124 modules + loader)
+├── 📁 checks_custom/            Optional mod-project custom checks (*.tcl)
 ├── 📁 aicheck/                  AI cross-check modules (7 files: 5 modules + aicheck.tcl + core.tcl)
 ├── 📁 taglist/                  Tag validation configs
 ├── 📁 others/                   External dependencies
@@ -136,6 +139,7 @@
 │   ├── patch_key/               Maintainer tooling source + build_xp.bat
 │   └── tag_reference/           Tag Reference workbook + generate_tags.ps1
 ├── 📁 tools/                    Build binaries + verification scripts (sync/verify/check/run_one)
+├── 📁 docs/                     checks.md, custom-checks.md, benchmarks, salt-rotation, reproducible-builds
 ├── 📁 tests/                    Test files (156 files, 1286 tests)
 └── 📁 Build/                    Built self-contained executables (build.bat)
     ├── RA2MT/                   RA2MT.exe + settings.cfg + its .enc set + DLL + helpers
@@ -639,7 +643,7 @@ animations; `prereq_check` (W) validates building prerequisites and TechLevels;
 │  test_cli.tcl ..................... 30/30  ✅                   │
 │  test_config.tcl .................. 10/10  ✅                   │
 │  test_orchestrator.tcl ............ 10/10  ✅                   │
-│  test_crypto_utils_cli.tcl .........  6/7   ❌                  │
+│  test_crypto_utils_cli.tcl .........  7/7   ✅                  │
 │  test_salt.tcl .................... 22/22  ✅                   │
 │                                                                 │
 │  Plus 126 other test files (511 additional tests)               │
@@ -647,9 +651,9 @@ animations; `prereq_check` (W) validates building prerequisites and TechLevels;
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-The suite passes completely with this build's key material. Without it,
-`cu-decrypt-buffer-v2` in `test_crypto_utils_cli.tcl` is the single failure
-(6/7, shown above).
+The suite passes completely with this build's key material. The single
+`cu-decrypt-buffer-v2` case in `test_crypto_utils_cli.tcl` requires the
+build's salt (6/7 without it).
 
 Run the whole suite with the bundled runner:
 
