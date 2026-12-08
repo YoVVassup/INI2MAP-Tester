@@ -173,15 +173,28 @@ proc ::Checks::load_modules {} {
 
     # Try explicit loader first (works in freewrap VFS where glob/file isdirectory fail)
     set loader [file join $checks_dir "load_all_checks.tcl"]
-    if {[catch {source $loader} err] == 0} {
-        return
+    if {[catch {source $loader} err] != 0} {
+        # Fallback to glob (works in normal tclsh)
+        if {[file isdirectory $checks_dir]} {
+            foreach file [glob -nocomplain [file join $checks_dir "*.tcl"]] {
+                if {[catch {source $file} err]} {
+                    ::Logging::warning "Failed to load check module [file tail $file]: $err"
+                }
+            }
+        }
     }
 
-    # Fallback to glob (works in normal tclsh)
-    if {[file isdirectory $checks_dir]} {
-        foreach file [glob -nocomplain [file join $checks_dir "*.tcl"]] {
-            if {[catch {source $file} err]} {
-                ::Logging::warning "Failed to load check module [file tail $file]: $err"
+    # Custom checks from mod projects: checks_custom/*.tcl beside the map file
+    # and/or beside the application, sourced into the same pipeline.
+    set custom_dirs [list]
+    if {[info exists ::Data::path]} { lappend custom_dirs [file join $::Data::path "checks_custom"] }
+    if {[info exists ::app_dir]} { lappend custom_dirs [file join $::app_dir "checks_custom"] }
+    foreach cdir $custom_dirs {
+        if {[file isdirectory $cdir]} {
+            foreach file [glob -nocomplain [file join $cdir "*.tcl"]] {
+                if {[catch {source $file} err]} {
+                    ::Logging::warning "Failed to load custom check module [file tail $file]: $err"
+                }
             }
         }
     }
