@@ -45,7 +45,7 @@ Paste the full console output here
 
 - OS: [e.g., Windows 10]
 - ActiveTcl version: [e.g., 8.6.6]
-- INI2MAP Tester version: [e.g., 1.0]
+- INI2MAP Tester version: [e.g., 1.1]
 
 ## Additional Context
 

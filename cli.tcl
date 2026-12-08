@@ -258,7 +258,7 @@ proc ::CLI::resolve_batch {} {
 
 # --- Show help text ---
 proc ::CLI::show_help {} {
-    puts "INI2MAP Tester 1.0 - Map validation tool for RA2/YR"
+    puts "INI2MAP Tester 1.1 - Map validation tool for RA2/YR"
     puts ""
     puts {Usage: tclsh main.tcl [options] <map_file>}
     puts {       tclsh main.tcl --batch <pattern|directory>}

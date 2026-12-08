@@ -2,7 +2,7 @@
 setlocal enabledelayedexpansion
 
 rem ============================================================================
-rem  INI2MAP Tester 1.0 - Interactive launcher
+rem  INI2MAP Tester 1.1 - Interactive launcher
 rem ============================================================================
 rem  Usage:
 rem    __mission.bat                          - Interactive mode (select map)
@@ -41,7 +41,7 @@ rem Interactive menu
 :interactive
 echo.
 echo  ============================================
-echo   INI2MAP Tester 1.0
+echo   INI2MAP Tester 1.1
 echo  ============================================
 echo.
 echo   Select operation:
@@ -393,7 +393,7 @@ exit /b %ec%
 
 :show_help
 echo.
-echo  INI2MAP Tester 1.0 - Map validation tool for RA2/YR
+echo  INI2MAP Tester 1.1 - Map validation tool for RA2/YR
 echo.
 echo  Usage:
 echo    __mission.bat                          Interactive mode

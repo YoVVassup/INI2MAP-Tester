@@ -1,5 +1,5 @@
 #----------------------------------------------------------------------------------------------------------
-# main.tcl - INI2MAP Tester 1.0 entry point
+# main.tcl - INI2MAP Tester 1.1 entry point
 #----------------------------------------------------------------------------------------------------------
 # Entry point that sources all modules and runs the map validation.
 # Supports .map, .yrm, .mpr file formats.
