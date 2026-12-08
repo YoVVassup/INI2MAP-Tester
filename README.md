@@ -45,7 +45,9 @@
 │  📁 FILE SUPPORT                                                │
 │  ├── Maps: .map, .yrm, .mpr                                     │
 │  ├── Rules: .enc (encrypted INI)                                │
-│  └── Audio: .enc (encrypted .idx)                               │
+│  ├── Audio: .enc (encrypted .idx)                               │
+│  ├── INI: $Inherits (single & multi parents, recursion)         │
+│  └── INI: [#include] modular files (paths relative to base)     │
 ├─────────────────────────────────────────────────────────────────┤
 │  ✅ VALIDATION                                                  │
 │  ├── 124 structural checks (weapons, warheads, animations)      │
