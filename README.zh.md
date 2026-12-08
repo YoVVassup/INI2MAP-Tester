@@ -18,9 +18,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/MOMT.exe.svg?label=MOMT%20downloads" alt="MOMT downloads"></a>
-  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/RA2MT.exe.svg?label=RA2MT%20downloads" alt="RA2MT downloads"></a>
-  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/RA2YRMT.exe.svg?label=RA2YRMT%20downloads" alt="RA2YRMT downloads"></a>
+  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/MOMT.zip.svg?label=MOMT%20downloads" alt="MOMT downloads"></a>
+  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/RA2MT.zip.svg?label=RA2MT%20downloads" alt="RA2MT downloads"></a>
+  <a href="https://github.com/YoVVassup/INI2MAP-Tester/releases"><img src="https://img.shields.io/github/downloads/YoVVassup/INI2MAP-Tester/RA2YRMT.zip.svg?label=RA2YRMT%20downloads" alt="RA2YRMT downloads"></a>
 </p>
 
 > 本项目与 Electronic Arts (EA) 及 Westwood Studios 无关联，也未获其认可。Command & Conquer 与 Red Alert 是 Electronic Arts Inc. 的商标。
