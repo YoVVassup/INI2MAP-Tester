@@ -75,7 +75,7 @@ proc ::MapParser::load_map_file {filename} {
                     continue
                 }
             }
-            lappend buffer_lines $curline
+            lappend buffer_lines $trimmed
         }
     } read_err]} {
         catch {close $of}

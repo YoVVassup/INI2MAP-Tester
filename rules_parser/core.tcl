@@ -152,28 +152,37 @@ proc ::Rules::resolve_inherits_store {store_var} {
     # memo is local (array), discard
 }
 
-# Text-level entry point.
-proc ::Rules::resolve_inherits_text {content} {
-    set lines [split $content "\n"]
-    set section_order [list]
-    set section_body [dict create]
+# Shared INI section parser: splits content into preamble + ordered sections.
+# Returns a dict with keys: order (list), body (dict section->lines), preamble (list).
+proc ::Rules::_parse_ini_sections {content} {
+    set order [list]
+    set body [dict create]
     set preamble [list]
     set current ""
-    foreach raw $lines {
+    foreach raw [split $content "\n"] {
         if {[regexp {^\s*\[(.+)\]\s*$} $raw -> name]} {
             set current $name
-            if {![dict exists $section_body $name]} {
-                lappend section_order $name
-                dict set section_body $name [list]
+            if {![dict exists $body $name]} {
+                lappend order $name
+                dict set body $name [list]
             }
             continue
         }
         if {$current eq ""} {
             lappend preamble $raw
         } else {
-            dict lappend section_body $current $raw
+            dict lappend body $current $raw
         }
     }
+    return [dict create order $order body $body preamble $preamble]
+}
+
+# Text-level entry point.
+proc ::Rules::resolve_inherits_text {content} {
+    set parsed [::Rules::_parse_ini_sections $content]
+    set section_order [dict get $parsed order]
+    set section_body [dict get $parsed body]
+    set preamble [dict get $parsed preamble]
 
     # Fast path: if no section uses $Inherits, return the original text unchanged
     # (avoids re-serialization and any formatting drift).
@@ -236,26 +245,10 @@ proc ::Rules::resolve_includes_text {content baseDir {currentFile ""} {visited {
     if {$currentFile ne ""} {
         set visited [concat $visited [list [file normalize $currentFile]]]
     }
-    set lines [split $content "\n"]
-    set section_order [list]
-    set section_body [dict create]
-    set preamble [list]
-    set current ""
-    foreach raw $lines {
-        if {[regexp {^\s*\[(.+)\]\s*$} $raw -> name]} {
-            set current $name
-            if {![dict exists $section_body $name]} {
-                lappend section_order $name
-                dict set section_body $name [list]
-            }
-            continue
-        }
-        if {$current eq ""} {
-            lappend preamble $raw
-        } else {
-            dict lappend section_body $current $raw
-        }
-    }
+    set parsed [::Rules::_parse_ini_sections $content]
+    set section_order [dict get $parsed order]
+    set section_body [dict get $parsed body]
+    set preamble [dict get $parsed preamble]
 
     # Collect include file paths.
     set includeFiles [list]
