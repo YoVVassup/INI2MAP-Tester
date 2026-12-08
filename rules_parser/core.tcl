@@ -50,8 +50,11 @@ proc ::Rules::_load_ini {filepath} {
     }
     puts ">> [file tail $filepath] (decrypted)"
 
-    # Resolve $Inherits (Ares/Phobos section inheritance) at text level so all
-    # parsers (rules, art, sound, theme, eva, ai) see merged keys.
+    # Resolve Ares [#include] sections first (modular INI files), then
+    # $Inherits (Ares/Phobos section inheritance) on the merged content.
+    if {[info commands ::Rules::resolve_includes_text] ne ""} {
+        set content [::Rules::resolve_includes_text $content [file dirname $filepath] $filepath]
+    }
     if {[info commands ::Rules::resolve_inherits_text] ne ""} {
         set content [::Rules::resolve_inherits_text $content]
     }
@@ -220,4 +223,92 @@ proc ::Rules::resolve_inherits_array {arrayName} {
     foreach sec [dict keys $store] {
         set arr($sec) [dict get $store $sec]
     }
+}
+
+# --------------------------------------------------------------------------
+# Ares [#include] support — modular INI files
+# --------------------------------------------------------------------------
+#
+# Resolves [#include] sections by reading referenced files (plain text) relative
+# to baseDir, merging their sections depth-first with cycle protection.
+# Returns merged content (the [#include] section itself is dropped).
+proc ::Rules::resolve_includes_text {content baseDir {currentFile ""} {visited {}}} {
+    if {$currentFile ne ""} {
+        set visited [concat $visited [list [file normalize $currentFile]]]
+    }
+    set lines [split $content "\n"]
+    set section_order [list]
+    set section_body [dict create]
+    set preamble [list]
+    set current ""
+    foreach raw $lines {
+        if {[regexp {^\s*\[(.+)\]\s*$} $raw -> name]} {
+            set current $name
+            if {![dict exists $section_body $name]} {
+                lappend section_order $name
+                dict set section_body $name [list]
+            }
+            continue
+        }
+        if {$current eq ""} {
+            lappend preamble $raw
+        } else {
+            dict lappend section_body $current $raw
+        }
+    }
+
+    # Collect include file paths.
+    set includeFiles [list]
+    if {[dict exists $section_body "#include"]} {
+        foreach raw [dict get $section_body "#include"] {
+            set t [string trim $raw]
+            if {$t eq ""} continue
+            set eq [string first "=" $t]
+            if {$eq == -1} continue
+            set val [string trim [string range $t [expr {$eq + 1}] end]]
+            if {$val ne ""} { lappend includeFiles $val }
+        }
+    }
+    # Fast path: nothing to include.
+    if {[llength $includeFiles] == 0} { return $content }
+
+    # Build output without the [#include] section.
+    set out_lines [list]
+    foreach raw $preamble { lappend out_lines $raw }
+    foreach sec $section_order {
+        if {$sec eq "#include"} continue
+        lappend out_lines "\[$sec\]"
+        foreach raw [dict get $section_body $sec] {
+            lappend out_lines $raw
+        }
+    }
+    set out [join $out_lines "\n"]
+
+    foreach f $includeFiles {
+        set fp [string map {\\ /} $f]
+        set p [file normalize [file join $baseDir $fp]]
+        set canon $p
+        if {$canon in $visited} {
+            ::Logging::warning "Include cycle detected: $p"
+            continue
+        }
+        if {![file exists $p]} {
+            ::Logging::warning "Include file not found: $p"
+            continue
+        }
+        if {[catch {set fh [open $p r]; set incContent [read $fh]; close $fh} err]} {
+            ::Logging::warning "Cannot read include file $p: $err"
+            continue
+        }
+        # Strip BOM from included content.
+        if {[string index $incContent 0] eq "\uFEFF"} {
+            set incContent [string range $incContent 1 end]
+        } elseif {[string range $incContent 0 2] eq "\xEF\xBB\xBF"} {
+            set incContent [string range $incContent 3 end]
+        }
+        set visited [concat $visited [list $canon]]
+        set merged [::Rules::resolve_includes_text $incContent [file dirname $p] $p $visited]
+        append out "\n" $merged
+    }
+    return $out
 }

@@ -37,10 +37,18 @@ proc ::MapParser::load_map_file {filename} {
     } else {
         seek $of 0 start
     }
+    set raw_content [read $of]
+    close $of
+
+    # Resolve Ares [#include] sections (modular map files) before parsing.
+    if {[info commands ::Rules::resolve_includes_text] ne ""} {
+        set raw_content [::Rules::resolve_includes_text $raw_content [file dirname $filename] $filename]
+    }
+
     set curtag "default"
     set skip_section 0
     if {[catch {
-        while {[gets $of curline] >= 0} {
+        foreach curline [split $raw_content "\n"] {
             # Fast path: if inside a binary/known-skipped section, only look for next header
             if {$skip_section} {
                 if {[string index [string trim $curline] 0] eq "\["} {
@@ -74,10 +82,8 @@ proc ::MapParser::load_map_file {filename} {
             lappend ::Data::rawmapdata($curtag) $curline
         }
     } read_err]} {
-        catch {close $of}
         error "Error reading $filename: $read_err"
     }
-    close $of
 
     # Safety: remove any binary sections that somehow got through
     foreach sec $::MapParser::binary_sections {
