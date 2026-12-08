@@ -47,7 +47,7 @@
 │  ├── Rules: .enc (encrypted INI)                                │
 │  ├── Audio: .enc (encrypted .idx)                               │
 │  ├── INI: $Inherits (single & multi parents, recursion)         │
-│  └── INI: [#include] modular files (paths relative to base)     │
+│  └── INI: [#include] modular files (plain/.enc, relative paths) │
 ├─────────────────────────────────────────────────────────────────┤
 │  ✅ VALIDATION                                                  │
 │  ├── 124 structural checks (weapons, warheads, animations)      │
