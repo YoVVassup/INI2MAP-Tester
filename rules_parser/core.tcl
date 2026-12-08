@@ -289,9 +289,21 @@ proc ::Rules::resolve_includes_text {content baseDir {currentFile ""} {visited {
             ::Logging::warning "Include file not found: $p"
             continue
         }
-        if {[catch {set fh [open $p r]; set incContent [read $fh]; close $fh} err]} {
-            ::Logging::warning "Cannot read include file $p: $err"
-            continue
+        # Decrypt .enc includes when possible; fall back to plain text.
+        set incContent ""
+        set decrypted 0
+        if {[string equal -nocase [file extension $p] ".enc"] && [info commands ::decrypt_ini_to_string] ne ""} {
+            if {![catch {set incContent [::decrypt_ini_to_string $p]} err]} {
+                set decrypted 1
+            } else {
+                ::Logging::warning "Cannot decrypt include $p: $err; trying plain text"
+            }
+        }
+        if {!$decrypted} {
+            if {[catch {set fh [open $p r]; set incContent [read $fh]; close $fh} err]} {
+                ::Logging::warning "Cannot read include file $p: $err"
+                continue
+            }
         }
         # Strip BOM from included content.
         if {[string index $incContent 0] eq "\uFEFF"} {
