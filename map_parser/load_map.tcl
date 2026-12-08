@@ -84,4 +84,9 @@ proc ::MapParser::load_map_file {filename} {
         if {[info exists ::Data::rawmapdata($sec)]} {unset ::Data::rawmapdata($sec)}
     }
     if {[info exists ::Data::rawmapdata(__digest__)]} {unset ::Data::rawmapdata(__digest__)}
+
+    # Resolve $Inherits in map sections (Phobos/Ares) so inherited keys are visible.
+    if {[info commands ::Rules::resolve_inherits_array] ne ""} {
+        ::Rules::resolve_inherits_array ::Data::rawmapdata
+    }
 }

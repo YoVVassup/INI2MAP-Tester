@@ -261,6 +261,11 @@ proc ::Rules::load_rules {filepath} {
     if {![info exists ::Data::projectiles] || [array size ::Data::projectiles] == 0} {
         ::Logging::warning "No Projectiles loaded from rules file."
     }
+    # Resolve $Inherits in rules sections (Phobos/Ares) so inherited keys are visible.
+    if {[info commands ::Rules::resolve_inherits_array] ne ""} {
+        ::Rules::resolve_inherits_array ::Data::rulesdata
+    }
+
     # RA2/YR do not use WeaponTypes/Projectiles registration lists: weapons and
     # projectiles are declared by their own sections. Discover any referenced
     # weapon/projectile whose section exists so checks and ref_check work.

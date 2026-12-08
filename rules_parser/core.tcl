@@ -49,5 +49,175 @@ proc ::Rules::_load_ini {filepath} {
         set content [string range $content 3 end]
     }
     puts ">> [file tail $filepath] (decrypted)"
+
+    # Resolve $Inherits (Ares/Phobos section inheritance) at text level so all
+    # parsers (rules, art, sound, theme, eva, ai) see merged keys.
+    if {[info commands ::Rules::resolve_inherits_text] ne ""} {
+        set content [::Rules::resolve_inherits_text $content]
+    }
     return $content
+}
+
+# --------------------------------------------------------------------------
+# $Inherits (Ares/Phobos) resolution — unified store-based implementation
+# --------------------------------------------------------------------------
+#
+# A single shared helper (::Rules::resolve_inherits_store) mutates a dict of
+#   section -> list of raw lines
+# in place, resolving $Inherits (multiple parents, recursion, cycle-safe).
+# Inheriting sections are rebuilt from merged kv only.
+# Both the text-level and array-level entry points convert to/from this store.
+
+# Merge helper: returns a dict of resolved kv for a section (parents first,
+# then children override). Operates on a store dict (section -> lines).
+proc ::Rules::_inherit_kv {store_var section visiting memo_var} {
+    upvar 1 $store_var store
+    upvar 1 $memo_var memo
+    if {[info exists memo($section)]} { return $memo($section) }
+    if {![dict exists $store $section]} {
+        ::Logging::warning "Inherit parent not found: $section"
+        set memo($section) [dict create]
+        return [dict create]
+    }
+    if {$section in $visiting} {
+        ::Logging::warning "Inherit cycle detected at section $section"
+        set memo($section) [dict create]
+        return [dict create]
+    }
+    set body [dict get $store $section]
+    set own [dict create]
+    set parents [list]
+    foreach raw $body {
+        set t [string trim $raw]
+        if {$t eq ""} continue
+        set eq [string first "=" $t]
+        if {$eq == -1} continue
+        set key [string trim [string range $t 0 [expr {$eq - 1}]]]
+        set val [string trim [string range $t [expr {$eq + 1}] end]]
+        if {[string equal -nocase $key "\$Inherits"]} {
+            foreach p [split $val ","] {
+                set p [string trim $p]
+                if {$p ne ""} { lappend parents $p }
+            }
+        } else {
+            dict set own $key $val
+        }
+    }
+    set newvisiting [lappend visiting $section]
+    set merged [dict create]
+    foreach p $parents {
+        set pkv [::Rules::_inherit_kv store $p $newvisiting memo]
+        foreach {k v} $pkv { dict set merged $k $v }
+    }
+    foreach {k v} $own { dict set merged $k $v }
+    set memo($section) $merged
+    return $merged
+}
+
+# Shared store resolver: mutates store (section -> lines) in place.
+proc ::Rules::resolve_inherits_store {store_var} {
+    upvar 1 $store_var store
+    set sections [dict keys $store]
+    # Fast path
+    set any 0
+    foreach sec $sections {
+        foreach raw [dict get $store $sec] {
+            set t [string trim $raw]
+            if {[string match -nocase "\$Inherits=*" $t]} { set any 1; break }
+        }
+        if {$any} break
+    }
+    if {!$any} { return }
+    array set memo {}
+    foreach sec $sections {
+        set body [dict get $store $sec]
+        # Does this section inherit?
+        set has 0
+        foreach raw $body {
+            set t [string trim $raw]
+            if {[string match -nocase "\$Inherits=*" $t]} { set has 1; break }
+        }
+        if {!$has} continue
+
+        set merged [::Rules::_inherit_kv store $sec [list] memo]
+        # Rebuild the section from merged kv only (comments/bare entries dropped;
+        # parsers strip comments anyway).
+        set newbody [list]
+        foreach {k v} $merged { lappend newbody "$k=$v" }
+        dict set store $sec $newbody
+    }
+    # memo is local (array), discard
+}
+
+# Text-level entry point.
+proc ::Rules::resolve_inherits_text {content} {
+    set lines [split $content "\n"]
+    set section_order [list]
+    set section_body [dict create]
+    set preamble [list]
+    set current ""
+    foreach raw $lines {
+        if {[regexp {^\s*\[(.+)\]\s*$} $raw -> name]} {
+            set current $name
+            if {![dict exists $section_body $name]} {
+                lappend section_order $name
+                dict set section_body $name [list]
+            }
+            continue
+        }
+        if {$current eq ""} {
+            lappend preamble $raw
+        } else {
+            dict lappend section_body $current $raw
+        }
+    }
+
+    # Fast path: if no section uses $Inherits, return the original text unchanged
+    # (avoids re-serialization and any formatting drift).
+    set any 0
+    foreach sec [dict keys $section_body] {
+        foreach raw [dict get $section_body $sec] {
+            set t [string trim $raw]
+            if {[string match -nocase "\$Inherits=*" $t]} { set any 1; break }
+        }
+        if {$any} break
+    }
+    if {!$any} { return $content }
+
+    ::Rules::resolve_inherits_store section_body
+
+    set out_lines [list]
+    foreach raw $preamble { lappend out_lines $raw }
+    foreach sec $section_order {
+        lappend out_lines "\[$sec\]"
+        foreach raw [dict get $section_body $sec] {
+            lappend out_lines $raw
+        }
+    }
+    return [join $out_lines "\n"]
+}
+
+# Array-level entry point.
+proc ::Rules::resolve_inherits_array {arrayName} {
+    upvar #0 $arrayName arr
+    if {![array exists arr]} { return }
+    set sections [array names arr]
+    # Fast path: nothing to do if no section uses $Inherits.
+    set any 0
+    foreach sec $sections {
+        foreach raw $arr($sec) {
+            set t [string trim $raw]
+            if {[string match -nocase "\$Inherits=*" $t]} { set any 1; break }
+        }
+        if {$any} break
+    }
+    if {!$any} { return }
+    set store [dict create]
+    foreach sec $sections {
+        dict set store $sec $arr($sec)
+    }
+    ::Rules::resolve_inherits_store store
+    foreach sec [dict keys $store] {
+        set arr($sec) [dict get $store $sec]
+    }
 }
